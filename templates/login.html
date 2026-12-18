@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    nav { display: none !important; }
+    .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    body { background: #090e17; height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; }
+    
+    .login-box {
+        background: #111827;
+        border: 1px solid #1f2937;
+        padding: 40px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .login-box h2 {
+        color: #00ff41;
+        text-align: center;
+        margin-top: 0;
+        margin-bottom: 25px;
+        font-family: 'Share Tech Mono', monospace;
+        letter-spacing: 2px;
+    }
+    .login-box label {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 5px;
+        display: block;
+    }
+    .login-box input {
+        background: #0f172a;
+        border: 1px solid #334155;
+        color: white;
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-sizing: border-box;
+    }
+    .login-box input:focus {
+        outline: none;
+        border-color: #00ff41;
+        box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+    }
+    .login-box button {
+        background: #00ff41;
+        color: #000;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-family: 'Share Tech Mono', monospace;
+    }
+    .login-box button:hover {
+        background: #00cc33;
+        box-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
+    }
+    .login-links {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+        color: #64748b;
+    }
+    .login-links a {
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: bold;
+    }
+    
+    /* Error Box Styling */
+    .error-box {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid #ef4444;
+        color: #ef4444;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: bold;
+        animation: shake 0.5s ease-in-out;
+    }
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+</style>
+
+<div class="login-box">
+    <h2>🔐 AEGIS VAULT</h2>
+    
+    {% if error %}
+        <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+        <label>Username</label>
+        <input type="text" name="username" required autocomplete="off" placeholder="Enter your username">
+        
+        <label>Password</label>
+        <input type="password" name="password" required autocomplete="new-password" placeholder="Enter your password">
+        
+        <button type="submit">[ LOGIN ]</button>
+    </form>
+    <div class="login-links">
+        Naya account banayein? <a href="/register">Register</a>
+    </div>
+</div>
+{% endblock %}

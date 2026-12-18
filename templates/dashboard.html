@@ -1,0 +1,1006 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    nav { display: none !important; }
+    .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    
+    .main-content { padding: 30px; background: #090e17; min-height: 100vh; font-family: 'Inter', sans-serif; }
+    .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .top-header h1 { margin: 0; color: white; font-size: 28px; font-weight: 600; }
+    .top-header p { margin: 5px 0 0 0; color: #64748b; font-size: 14px; }
+
+    .guest-banner { background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 12px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    .personal-banner { background: rgba(59, 130, 246, 0.1); border: 1px solid #3b82f6; color: #3b82f6; padding: 12px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    .owner-banner { background: rgba(139, 92, 246, 0.1); border: 1px solid #8b5cf6; color: #8b5cf6; padding: 12px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    .locked-banner { background: rgba(239, 68, 68, 0.12); border: 1px solid #ef4444; color: #ef4444; padding: 14px 20px; border-radius: 8px; margin-bottom: 20px; font-weight: 700; font-size: 15px; }
+    .invite-box { background: rgba(139, 92, 246, 0.1); border: 1px solid #8b5cf6; color: #8b5cf6; padding: 12px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .invite-box input { background: #000; border: 1px solid #8b5cf6; color: #00ff41; padding: 8px; border-radius: 4px; width: 60%; margin: 0; cursor: pointer; }
+
+    .main-search-container { position: relative; width: 400px; }
+    .main-search-bar { width: 100%; background: #111827; border: 1px solid #334155; color: white; padding: 14px 20px; border-radius: 30px; font-size: 15px; box-sizing: border-box; transition: 0.3s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2); }
+    .main-search-bar:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); background: #0f172a; }
+    .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 18px; pointer-events: none; }
+    .main-search-bar { padding-left: 45px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+    .stat-card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);}
+    .stat-info h3 { margin: 0; color: #64748b; font-size: 13px; font-weight: 500; text-transform: uppercase; }
+    .stat-info h2 { margin: 5px 0 0 0; color: white; font-size: 28px; font-weight: bold; }
+    .stat-icon { width: 45px; height: 45px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 20px; }
+    .icon-blue { background: rgba(59, 130, 246, 0.1); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.2); }
+    .icon-green { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+    .icon-purple { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.2); }
+
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .card h3 { margin: 0 0 20px 0; color: white; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1f2937; padding-bottom: 15px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 12px; color: #94a3b8; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #1f2937; }
+    td { padding: 12px; border-bottom: 1px solid #1f2937; color: white; font-size: 14px; }
+    
+    .secret-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid #1f2937; flex-direction: column; gap: 10px;}
+    .secret-item:last-child { border-bottom: none; }
+    .secret-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+
+    .secret-data-box { display: none; background: #000; border: 1px solid #10b981; padding: 15px; border-radius: 6px; margin-top: 10px; font-family: 'Share Tech Mono', monospace; color: #10b981; white-space: pre-wrap; font-size: 14px; width: 100%; box-sizing: border-box; box-shadow: inset 0 0 10px rgba(16,185,129,0.1); }
+    
+    .empty-state { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 20px; border: 2px dashed #334155; border-radius: 8px; text-align: center; }
+    .empty-state .icon { font-size: 40px; margin-bottom: 10px; opacity: 0.5; }
+    .empty-state p { color: #64748b; margin: 0; font-size: 14px; }
+
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    .badge-pwd { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+    .badge-totp { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+    .badge-other { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+    .badge-ssh { background: rgba(244, 63, 94, 0.2); color: #f43f5e; }
+    .badge-env { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+    .badge-db { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+    .badge-cloud { background: rgba(249, 115, 22, 0.2); color: #f97316; }
+    .badge-team { background: rgba(14, 165, 233, 0.2); color: #0ea5e9; border: 1px solid #0ea5e9; }
+
+    input, textarea { background: #0f172a; border: 1px solid #334155; color: white; padding: 12px; border-radius: 8px; width: 100%; box-sizing: border-box; font-size: 14px; margin-bottom: 12px; }
+    input:focus, textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
+    input:disabled, textarea:disabled { opacity: 0.4; cursor: not-allowed; }
+    
+    button, .btn { background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; text-decoration: none; display: inline-block; transition: 0.2s; text-align: center; }
+    button:hover, .btn:hover { background: #2563eb; }
+    .btn-danger { background: #ef4444; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-bottom: 20px; background: #0b1120; padding: 10px; border-radius: 8px; border: 1px solid #1f2937; }
+    .cat-btn { background: #0f172a; color: #94a3b8; border: 1px solid #334155; padding: 10px 5px; border-radius: 6px; font-size: 12px; font-family: 'Share Tech Mono', monospace; text-align: center; transition: 0.2s; cursor: pointer; }
+    .cat-btn:hover { background: #1e293b; border-color: #475569; }
+    .cat-btn.active { background: rgba(59, 130, 246, 0.2); color: #3b82f6; border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.3); font-weight: bold; }
+
+    .sidebar-btn-group { padding: 0 15px; margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .sidebar-btn-group .btn { width: 100%; box-sizing: border-box; }
+
+    @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+    .totp-active { animation: pulseGreen 2s infinite; font-weight: bold; letter-spacing: 1px; }
+    .totp-btn { text-transform: none !important; min-width: 165px; }
+
+    .activity-table td { padding: 12px; border-bottom: 1px dashed #1f2937; font-size: 13px; color: #cbd5e1; }
+    .activity-table th { border-bottom: 1px solid #3b82f6; color: #3b82f6; font-size: 11px; }
+    .activity-table tr:hover { background: rgba(59, 130, 246, 0.05); }
+</style>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>AEGIS VAULT</h2>
+    <a href="/dashboard" class="active">🖥️ Dashboard</a>
+    {% if not is_master and not is_panic_session %}
+        <a href="/audit" style="color: #f59e0b;">🛡️ Password Audit</a>
+    {% endif %}
+
+    <div class="sidebar-btn-group">
+        {% if has_team and not is_master and not is_panic_session %}
+            {% if in_personal_mode %}
+                <form action="/switch_vault" method="POST" style="margin: 0;">
+                    <button type="submit" class="btn" style="background: #0ea5e9;">👥 Switch to Team Vault</button>
+                </form>
+            {% else %}
+                <form action="/switch_vault" method="POST" style="margin: 0;">
+                    <button type="submit" class="btn" style="background: #10b981;">🏠 My Personal Vault</button>
+                </form>
+            {% endif %}
+        {% endif %}
+
+        {% if has_joined_team and not is_panic_session %}
+            <form action="/leave_team" method="POST" style="margin: 0;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Leave this team vault?')">🚪 Leave Team</button>
+            </form>
+        {% endif %}
+
+        {% if not is_panic_session %}
+            {% if user_2fa_status == 0 %}
+                <a href="/setup_2fa" class="btn" style="background: #3b82f6;">🔐 Setup 2FA</a>
+            {% else %}
+                <form action="/disable_2fa" method="POST" style="margin: 0;">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to disable 2FA?')">❌ Disable 2FA</button>
+                </form>
+            {% endif %}
+
+            {% if not is_master and is_vault_owner and not has_joined_team %}
+                <form action="/generate_invite" method="POST" style="margin: 0;">
+                    <button type="submit" class="btn" style="background: #8b5cf6;">👥 Invite Team</button>
+                </form>
+            {% endif %}
+            {% if not is_master and not is_team_owner and not has_joined_team %}
+                <button type="button" class="btn" style="background: #0ea5e9; margin-top: 10px;" onclick="promptJoinTeam()">🔗 Join Team</button>
+            {% endif %}
+
+            <form action="/panic" method="POST" style="margin: 0;">
+                <button type="submit" class="btn btn-danger">🚨 Panic Mode</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <a href="/logout" style="color: #ff003c; margin-top: 50px;">⏻ Logout</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    
+    <div class="top-header">
+        <div>
+            <h1>Command Center</h1>
+            <p>Welcome back, {{ session['vault_name'] | upper }}.
+                {% if has_team and not is_master and not is_panic_session %}
+                    | {% if in_personal_mode %}🏠 Personal Vault{% else %}👥 {{ active_vault_name }}{% endif %}
+                {% endif %}
+            </p>
+        </div>
+        <div class="main-search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="mainSearch" class="main-search-bar" placeholder="Global Search (e.g. AWS, Instagram, SSH)..." onkeyup="globalSearch()">
+        </div>
+    </div>
+
+    {% if invite_link and not is_panic_session %}
+        <div class="invite-box">
+            <span>✅ Invite Link Generated! Share this with your team:</span>
+            <input type="text" value="{{ invite_link }}" readonly onclick="this.select(); document.execCommand('copy'); alert('Copied to clipboard!');">
+        </div>
+    {% endif %}
+
+    {% if has_team and not is_master and not is_panic_session %}
+        {% if is_guest %}
+            <div class="guest-banner">
+                <span>👥 You are viewing a Shared Team Vault. Any data you add will be visible to the Team Owner.</span>
+            </div>
+        {% elif is_team_owner %}
+            <div class="owner-banner">
+                <span>👑 You are the Team Owner. You can manage your team members below.</span>
+            </div>
+        {% elif in_personal_mode %}
+            <div class="personal-banner">
+                <span>🏠 You are viewing your Personal Vault. Team work se alag apna kaam yahan karo.</span>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    {% if vault_locked and not is_master and not is_panic_session %}
+        <div class="locked-banner">
+            🔒 TEAM VAULT IS LOCKED BY (5, 7) SHAMIR THRESHOLD — Secrets & Files are encrypted with Team DEK. Submit 5 Guardian Shares below to unlock. <br>
+            <span style="font-weight:600; font-size:13px; color:#f8fafc;">Tip: Apne personal records add karne ke liye sidebar se "🏠 My Personal Vault" par switch karein — Personal Vault unlocked rahega.</span>
+        </div>
+    {% endif %}
+
+    <!-- ADMIN DASHBOARD -->
+    {% if is_master and not is_panic_session %}
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-info"><h3>Total Users</h3><h2>{{ all_users|length }}</h2></div><div class="stat-icon icon-blue">👥</div></div>
+            <div class="stat-card"><div class="stat-info"><h3>Total Secrets</h3><h2>{{ secrets|length }}</h2></div><div class="stat-icon icon-green">🔑</div></div>
+            <div class="stat-card"><div class="stat-info"><h3>Total Files</h3><h2>{{ files|length }}</h2></div><div class="stat-icon icon-purple">📁</div></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px;">
+            <div class="card">
+                <h3>👥 User Management</h3>
+                <table id="adminUsersTable">
+                    <tr><th>Vault Name</th><th>Action</th></tr>
+                    {% for user in all_users %}
+                    <tr class="searchable-item">
+                        <td><a href="/view_user/{{ user[0] }}" style="color:#3b82f6; text-decoration:none; font-weight:600;">{{ user[1] }}</a></td>
+                        <td><form action="/delete_user/{{ user[0] }}" method="POST" style="margin:0;"><button type="submit" class="btn-danger btn-sm" onclick="return confirm('Delete user?')">Delete</button></form></td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            <div class="card">
+                <h3>🗂️ All Users Secrets</h3>
+                {% if secrets|length == 0 %}<div class="empty-state"><div class="icon">📭</div><p>No data yet.</p></div>{% else %}
+                <ul id="adminSecretsList" style="padding:0; margin:0; list-style:none; max-height: 300px; overflow-y: auto;">
+                    {% for secret in secrets %}
+                        <li class="secret-item searchable-item">
+                            <div class="secret-header">
+                                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                    <span class="badge badge-other">{{ secret[3] }}</span>
+                                    <span style="color:#ef4444; font-size:12px;">[{{ secret[1] }}]</span>
+                                    <span style="color:white; font-weight:500;">{{ secret[2] }}</span>
+                                    {% if secret[4] and secret[4] != secret[1] %}
+                                        <span class="badge badge-team">👥 TEAM: {{ secret[4] }}</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <button class="view-btn btn-sm" onclick="toggleSecret('{{ secret[0] }}', this)" style="background:#10b981;">[ 👁️ VIEW ]</button>
+                                </div>
+                            </div>
+                            <div id="data-{{ secret[0] }}" class="secret-data-box"></div>
+                        </li>
+                    {% endfor %}
+                </ul>{% endif %}
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <h3>📁 Encrypted Files (All Users)</h3>
+            <ul style="padding:0; margin:0; list-style:none;">
+                {% for file in files %}
+                    <li class="searchable-item" style="padding: 12px 0; border-bottom: 1px solid #1f2937; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span style="color:#94a3b8; font-size:14px;"><span style="color:#ef4444; font-weight:bold;">[{{ file[1] }}]</span> {{ file[2] }}</span>
+                            {% if file[3] and file[3] != file[1] %}
+                                <span class="badge badge-team" style="font-size:10px;">👥 TEAM</span>
+                                <span style="font-size:11px; color:#64748b; font-family:'Share Tech Mono', monospace;">by {{ file[3] }}</span>
+                            {% endif %}
+                        </div>
+                        <a href="/download_file/{{ file[0] }}" style="color:#3b82f6; text-decoration:none; font-weight:bold;">⬇ Download</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Security & Activity Log (ADMIN) -->
+        <div class="card" style="margin-top: 20px;">
+            <h3>Security & Activity Log</h3>
+            <table class="activity-table">
+                <tr><th>MEMBER</th><th>EVENT</th><th>IP ADDRESS</th><th>TIME</th></tr>
+                {% for log in logs %}
+                <tr>
+                    <td><strong>{{ log[0] }}</strong></td>
+                    <td>
+                        {% if log[3] == 'LOGIN' %}<span class="badge" style="background: rgba(59,130,246,0.2); color: #3b82f6; border: 1px solid #3b82f6; font-size:10px;">🔐 LOGIN</span>
+                        {% elif log[3] == 'PANIC LOGIN' %}<span class="badge" style="background: rgba(239,68,68,0.25); color: #ef4444; border: 1px solid #ef4444; font-size:10px;">🚨 PANIC LOGIN (DECOY)</span>
+                        {% elif log[3] == 'PANIC BEACON' %}<span class="badge" style="background: rgba(239,68,68,0.25); color: #ef4444; border: 1px solid #ef4444; font-size:10px;">📍 PANIC BEACON</span>
+                        {% elif log[3] == 'SET PANIC EMAIL' %}<span class="badge" style="background: rgba(14,165,233,0.2); color: #0ea5e9; border: 1px solid #0ea5e9; font-size:10px;">📧 PANIC EMAIL</span>
+                        {% elif log[3] == 'ADD SECRET' %}<span class="badge badge-pwd" style="font-size:10px;">➕ ADD SECRET</span>
+                        {% elif log[3] == 'UPLOAD FILE' %}<span class="badge" style="background: rgba(245,158,11,0.2); color: #f59e0b; border: 1px solid #f59e0b; font-size:10px;">📁 UPLOAD FILE</span>
+                        {% elif log[3] == 'REMOVE MEMBER' %}<span class="badge" style="background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid #ef4444; font-size:10px;">🗑️ REMOVE MEMBER</span>
+                        {% elif log[3] == 'RESET 2FA' %}<span class="badge" style="background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid #ef4444; font-size:10px;">🔄 RESET 2FA</span>
+                        {% elif log[3] == 'ENABLE THRESHOLD' %}<span class="badge" style="background: rgba(139,92,246,0.2); color: #8b5cf6; border: 1px solid #8b5cf6; font-size:10px;">🔐 ENABLE 5/7</span>
+                        {% elif log[3] == 'THRESHOLD UNLOCKED' %}<span class="badge" style="background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid #10b981; font-size:10px;">🔓 THRESHOLD UNLOCKED</span>
+                        {% else %}<span class="badge badge-other" style="font-size:10px;">{{ log[3] }}</span>{% endif %}
+                        {% if log|length > 4 and log[4] %}
+                            <div style="font-size:12px; color:#94a3b8; margin-top:5px; font-family:'Share Tech Mono', monospace;">↳ {{ log[4] }}</div>
+                        {% endif %}
+                    </td>
+                    <td style="color: #3b82f6;">{{ log[1] }}</td>
+                    <td>{{ log[2][:19] }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+    <!-- CHILD / DECOY DASHBOARD -->
+    {% else %}
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-info"><h3>My Records</h3><h2>{{ secrets|length }}</h2></div><div class="stat-icon icon-blue">🗂️</div></div>
+            <div class="stat-card"><div class="stat-info"><h3>Files Stored</h3><h2>{{ files|length }}</h2></div><div class="stat-icon icon-purple">📁</div></div>
+            <div class="stat-card"><div class="stat-info"><h3>Security Status</h3><h2>{% if vault_locked %}Locked{% elif user_2fa_status == 1 %}Secure{% else %}At Risk{% endif %}</h2></div><div class="stat-icon {% if user_2fa_status == 1 and not vault_locked %}icon-green{% else %}icon-blue{% endif %}">🛡️</div></div>
+        </div>
+
+        <!-- OWNER: TEAM MEMBERS LIST -->
+        {% if is_team_owner and team_members|length > 0 and not is_panic_session %}
+        <div class="card">
+            <h3>👥 Manage Team Members</h3>
+            <table>
+                <tr><th>Vault Name</th><th>Username</th><th>Action</th></tr>
+                {% for member in team_members %}
+                <tr>
+                    <td style="font-weight: bold; color: #f8fafc;">{{ member[1] }}</td>
+                    <td style="color: #94a3b8;">{{ member[2] }}</td>
+                    <td>
+                        <form action="/remove_member/{{ member[0] }}" method="POST" style="margin: 0;">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to remove {{ member[1] }} from your team?')">❌ Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- 🚨 DURESS / PANIC PASSWORD & ALERT EMAIL -->
+        {% if not is_panic_session and not is_master and in_personal_mode %}
+        <div class="card" style="border-color: #ef4444;">
+            <h3>🚨 Panic Login (Decoy / Duress Vault & Alert Email)</h3>
+            <p style="color:#94a3b8; font-size:13px; margin-top:0;">
+                Configure a secret <b>Panic Password</b> and your <b>Panic Alert Email</b>. If you are ever forced to open your vault, entering the Panic Password will silently open a believable <b>Fake Vault</b> and send a hidden <b>webcam photo + location + device alert</b> to your Panic Alert Email.
+            </p>
+
+            <form action="/set_panic_email" method="POST" style="display:flex; gap:10px; align-items:center; margin-bottom:14px;">
+                <input type="email" name="panic_email" value="{{ panic_email }}" placeholder="Panic Alert Email (e.g. your_alert@gmail.com)" style="margin:0;" required>
+                <button type="submit" class="btn" style="background:#0ea5e9; margin:0; white-space:nowrap;">📧 Save Alert Email</button>
+            </form>
+
+            <form action="/set_panic_password" method="POST" style="display:flex; gap:10px; align-items:center;">
+                <input type="text" name="panic_password" placeholder="Enter separate Panic Password (e.g. 9999 or duress@123)" required style="margin:0;">
+                <button type="submit" class="btn" style="background:#ef4444; margin:0; white-space:nowrap;">
+                    {% if has_panic_password %}🔄 Update Panic Password{% else %}💾 Save Panic Password{% endif %}
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- 🔐 (5,7) THRESHOLD RECOVERY CARD (only in Team Vault mode) -->
+        {% if not is_panic_session and not is_master and not in_personal_mode %}
+        <div class="card" style="border-color: #8b5cf6;">
+            <h3>🔐 Threshold Recovery — (5-of-7 Shamir Secret Sharing)</h3>
+            {% if not threshold_enabled %}
+                <p style="color:#94a3b8; font-size:14px; margin-top:0;">
+                    Protect this Team Vault with <b>(5, 7) Shamir's Secret Sharing</b>. The Team DEK is split into 7 shares; any 5 guardians can reconstruct it for recovery. Once enabled, secrets & files in Team Vault are encrypted with the Team DEK and locked until 5 shares are submitted. Your Personal Vault remains unaffected.
+                </p>
+                {% if is_vault_owner %}
+                <form action="/enable_threshold" method="POST" style="margin:0;">
+                    <button type="submit" class="btn" style="background:#8b5cf6;" onclick="return confirm('Enabling (5,7) Threshold will re-encrypt Team Vault data with Team DEK and lock the Team Vault until 5 guardians submit their shares. Continue?')">[ 🔐 ENABLE 5-OF-7 THRESHOLD RECOVERY ]</button>
+                </form>
+                {% else %}
+                <span style="color:#64748b; font-size:13px;">Only the Team Owner can enable Threshold Recovery.</span>
+                {% endif %}
+            {% else %}
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <span class="badge" style="background:rgba(139,92,246,0.2); color:#8b5cf6; border:1px solid #8b5cf6; font-size:12px;">
+                            Scheme: (5, 7) Shamir Secret Sharing
+                        </span>
+                        <span class="badge" style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid #10b981; font-size:12px; margin-left:8px;">
+                            Submitted: {{ submitted_count }} / 5 required
+                        </span>
+                        {% if threshold_unlocked %}
+                            <span class="badge" style="background:rgba(16,185,129,0.3); color:#10b981; border:1px solid #10b981; font-size:12px; margin-left:8px;">
+                                ✅ TEAM DEK RECONSTRUCTED & UNLOCKED
+                            </span>
+                        {% else %}
+                            <span class="badge" style="background:rgba(239,68,68,0.2); color:#ef4444; border:1px solid #ef4444; font-size:12px; margin-left:8px;">
+                                🔒 LOCKED — 5 SHARES REQUIRED
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        {% if threshold_unlocked and is_vault_owner %}
+                        <form action="/lock_threshold" method="POST" style="margin:0;">
+                            <button type="submit" class="btn btn-sm" style="background:#ef4444;">🔒 Lock Vault Now</button>
+                        </form>
+                        <form action="/reset_threshold" method="POST" style="margin:0;">
+                            <button type="submit" class="btn btn-sm" style="background:#334155;" onclick="return confirm('Regenerate all 7 shares and lock vault?')">🔄 Regenerate Shares</button>
+                        </form>
+                        {% endif %}
+                        {% if is_vault_owner %}
+                        <form action="/disable_threshold" method="POST" style="margin:0;">
+                            <button type="submit" class="btn btn-sm" style="background:#b91c1c;" onclick="return confirm('Owner Emergency: Disable Threshold Recovery completely and unlock vault?')">⚠️ Disable Threshold</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if my_share %}
+                <div style="background:rgba(14,165,233,0.08); border:1px solid #0ea5e9; padding:16px; border-radius:8px; margin-bottom:18px;">
+                    <div style="color:#0ea5e9; font-weight:700; margin-bottom:8px; font-size:14px;">
+                        🛡️ YOUR PRIVATE GUARDIAN SHARE (#{{ my_share[1] }}) — Do NOT share with Owner or others!
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <code id="myShareCode" style="background:#000; border:1px solid #0ea5e9; color:#00ff41; padding:8px 12px; border-radius:6px; font-family:'Share Tech Mono', monospace; font-size:12px; word-break:break-all; flex:1;">{{ my_share[2] }}</code>
+                        <button type="button" class="btn btn-sm" style="background:#0ea5e9; color:#000;" onclick="navigator.clipboard.writeText('{{ my_share[2] }}'); alert('Your Guardian Share #{{ my_share[1] }} copied!')">📋 Copy My Share</button>
+                        {% if my_share[3] == 0 %}
+                        <form action="/submit_threshold_share" method="POST" style="margin:0;">
+                            <input type="hidden" name="share_id" value="{{ my_share[0] }}">
+                            <button type="submit" class="btn btn-sm" style="background:#10b981;">[ ✅ SUBMIT MY SHARE ]</button>
+                        </form>
+                        {% else %}
+                        <span class="badge" style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid #10b981; padding:8px 12px;">✅ You have submitted your share</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <table>
+                    <tr><th>Share #</th><th>Guardian</th><th>Share Code</th><th>Status</th><th>Action</th></tr>
+                    {% for s in threshold_shares %}
+                    <tr>
+                        <td><b>#{{ s[1] }}</b></td>
+                        <td>{{ s[2] }}</td>
+                        <td style="font-family:'Share Tech Mono', monospace; font-size:11px; color:#94a3b8; max-width:260px; word-break:break-all;">
+                            {% if s[3] is none and is_vault_owner %}
+                                {{ s[5][:26] }}...
+                                <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:10px; margin-left:4px;" onclick="navigator.clipboard.writeText('{{ s[5] }}'); alert('Backup Share #{{ s[1] }} copied!')">Copy</button>
+                            {% else %}
+                                <span style="color:#64748b;">🔒 Hidden (Private to Guardian)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if s[4] == 1 %}
+                                <span class="badge" style="background:rgba(16,185,129,0.2); color:#10b981;">✅ Submitted</span>
+                            {% else %}
+                                <span class="badge badge-other">⏳ Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if s[4] == 0 and (s[3] == session['vault_id'] or (s[3] is none and is_vault_owner)) %}
+                            <form action="/submit_threshold_share" method="POST" style="margin:0;">
+                                <input type="hidden" name="share_id" value="{{ s[0] }}">
+                                <button type="submit" class="btn btn-sm" style="background:#10b981;">
+                                    {% if s[3] is none %}Submit Backup{% else %}Submit Share{% endif %}
+                                </button>
+                            </form>
+                            {% elif s[4] == 1 %}
+                                <span style="color:#64748b; font-size:12px;">Completed</span>
+                            {% else %}
+                                <span style="color:#64748b; font-size:12px;">Waiting for Guardian</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+
+                <form action="/submit_threshold_share" method="POST" style="margin-top:15px; display:flex; gap:10px;">
+                    <input type="text" name="share_code" placeholder="Offline Guardian? Paste Share Code here (AEGIS-T57:...)" style="margin:0; font-family:'Share Tech Mono', monospace;">
+                    <button type="submit" class="btn" style="background:#8b5cf6; margin:0; white-space:nowrap;">Submit Code</button>
+                </form>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if vault_locked and not is_master and not is_panic_session %}
+        <div class="card" style="border-color:#ef4444; text-align:center; padding:50px 20px;">
+            <div style="font-size:48px; margin-bottom:15px;">🔒</div>
+            <h3 style="justify-content:center; border:none;">TEAM VAULT DATA IS LOCKED</h3>
+            <p style="color:#94a3b8; max-width:550px; margin:0 auto;">
+                All Secrets and Encrypted Files in this <b>Team Vault</b> are encrypted with the <b>Team DEK</b>.<br>
+                To view, add, or download team data, at least <b>5 Guardians</b> must submit their shares above.<br>
+                <span style="color:#10b981; font-size:13px;">(Team Owner can submit Backup Guardian shares directly above to reach 5/5.)</span><br><br>
+                <span style="color:#3b82f6; font-size:13px;">Aap apne personal records add karne ke liye sidebar se <b>"🏠 My Personal Vault"</b> par switch kar sakte hain.</span>
+            </p>
+        </div>
+        {% else %}
+        <div style="display: grid; grid-template-columns: 450px 1fr; gap: 20px;">
+            <div class="card">
+                <h3>➕ Add New Record {% if in_personal_mode and has_team %}(Personal){% elif not in_personal_mode and has_team %}(Team){% endif %}</h3>
+                <form action="/add_secret" method="POST" id="secretForm" autocomplete="off"
+                      onkeydown="return blockEnterSubmit(event)">
+                    <input type="hidden" name="category" id="categorySelect" value="Password">
+                    <div class="category-grid">
+                        <button type="button" class="cat-btn active" onclick="selectCategory(this, 'Password')">🔑 Password</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, 'Secure Note')">📝 Note</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, 'Card')">💳 Card</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, 'TOTP')">⏱️ 2FA</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, 'Crypto Seed')">🪙 Seed</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, 'Private Key')">🗝️ P.Key</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, 'Exchange API')">🔗 API</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, 'SSH Key')">🖥️ SSH</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, '.env File')">📄 ENV</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, 'Database Creds')">🗄️ DB</button>
+                        <button type="button" class="cat-btn" onclick="selectCategory(this, 'Cloud Secrets')">☁️ Cloud</button>
+                    </div>
+
+                    <input type="text" name="service_name" id="serviceNameInput" placeholder="Title (e.g. GitHub, Binance)" required autocomplete="off">
+                    
+                    <div id="fields-Password" class="dynamic-fields">
+                        <input type="text" id="pwd_user" placeholder="Username / Email" autocomplete="off">
+                        <input type="password" id="pwd_pass" placeholder="Password" autocomplete="new-password">
+                        <input type="text" id="pwd_url" placeholder="Website URL (Optional)" autocomplete="off">
+                    </div>
+                    <div id="fields-Secure Note" class="dynamic-fields" style="display:none;"><textarea id="note_text" placeholder="Secret Note..." rows="3" autocomplete="off"></textarea></div>
+                    <div id="fields-Card" class="dynamic-fields" style="display:none;">
+                        <input type="text" id="card_holder" placeholder="Card Holder Name" autocomplete="off">
+                        <input type="text" id="card_num" placeholder="Card Number" autocomplete="off" disabled>
+                        <div style="display:flex; gap:10px;">
+                            <input type="text" id="card_expiry" placeholder="MM/YY" style="width:50%;" autocomplete="off" disabled>
+                            <input type="text" id="card_cvv" placeholder="CVV" style="width:50%;" autocomplete="off" disabled>
+                        </div>
+                    </div>
+                    <div id="fields-TOTP" class="dynamic-fields" style="display:none;"><input type="text" id="totp_key" placeholder="Enter TOTP Secret (e.g. JBSWY3DPEHPK3PXP)" autocomplete="off"></div>
+                    <div id="fields-Crypto Seed" class="dynamic-fields" style="display:none;"><textarea id="seed_phrase" placeholder="Enter 12 or 24 words seed phrase..." rows="3" autocomplete="off"></textarea></div>
+                    <div id="fields-Private Key" class="dynamic-fields" style="display:none;"><input type="text" id="priv_key" placeholder="Enter Private Key (Hex format)" autocomplete="off"></div>
+                    <div id="fields-Exchange API" class="dynamic-fields" style="display:none;"><input type="text" id="api_key" placeholder="API Key" autocomplete="off"><input type="text" id="api_secret" placeholder="API Secret" autocomplete="off"></div>
+                    <div id="fields-SSH Key" class="dynamic-fields" style="display:none;">
+                        <div style="display:flex; gap:10px;"><input type="text" id="ssh_host" placeholder="Server IP / Hostname" style="width:50%;" autocomplete="off"><input type="text" id="ssh_user" placeholder="Username (e.g. root)" style="width:50%;" autocomplete="off"></div>
+                        <input type="text" id="ssh_key" placeholder="Paste Private Key here" autocomplete="off">
+                    </div>
+                    <div id="fields-.env File" class="dynamic-fields" style="display:none;"><textarea id="env_content" placeholder="Paste your .env variables here...&#10;DB_PASS=secret123" rows="4" autocomplete="off"></textarea></div>
+                    <div id="fields-Database Creds" class="dynamic-fields" style="display:none;">
+                        <div style="display:flex; gap:10px;"><input type="text" id="db_type" placeholder="Type (MySQL/Mongo)" style="width:50%;" autocomplete="off"><input type="text" id="db_host" placeholder="Host (localhost)" style="width:50%;" autocomplete="off"></div>
+                        <input type="text" id="db_user" placeholder="Username" autocomplete="off">
+                        <input type="password" id="db_pass" placeholder="Password" autocomplete="new-password">
+                    </div>
+                    <div id="fields-Cloud Secrets" class="dynamic-fields" style="display:none;"><input type="text" id="cloud_key" placeholder="Access Key ID" autocomplete="off"><input type="text" id="cloud_secret" placeholder="Secret Access Key" autocomplete="off"></div>
+
+                    <input type="hidden" name="secret" id="finalSecretData">
+                    <button type="submit" style="width:100%; margin-top: 10px;">[ SAVE RECORD ]</button>
+                </form>
+            </div>
+
+            <div>
+                <div class="card" style="min-height: 400px;">
+                    <h3>🗂️ {% if in_personal_mode and has_team %}My Personal Records{% elif not in_personal_mode and has_team %}Team Vault Records{% else %}My Records{% endif %} ({{ secrets|length }})</h3>
+                    {% if secrets|length == 0 %}
+                        <div class="empty-state"><div class="icon">🔒</div><p>No records saved yet.</p></div>
+                    {% else %}
+                        <ul id="userSecretsList" style="padding:0; margin:0; list-style:none; max-height: 350px; overflow-y: auto;">
+                            {% for secret in secrets %}
+                                <li class="secret-item searchable-item">
+                                    <div class="secret-header">
+                                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                            {% if secret[2] == 'Password' %}<span class="badge badge-pwd">PWD</span>
+                                            {% elif secret[2] == 'TOTP' %}<span class="badge badge-totp">TOTP</span>
+                                            {% elif secret[2] == 'SSH Key' %}<span class="badge badge-ssh">SSH</span>
+                                            {% elif secret[2] == '.env File' %}<span class="badge badge-env">ENV</span>
+                                            {% elif secret[2] == 'Database Creds' %}<span class="badge badge-db">DB</span>
+                                            {% elif secret[2] == 'Cloud Secrets' %}<span class="badge badge-cloud">CLOUD</span>
+                                            {% else %}<span class="badge badge-other">{{ secret[2] }}</span>{% endif %}
+                                            
+                                            {% if secret[4] and secret[4] != session['vault_name'] %}
+                                                <span class="badge badge-team">👥 TEAM: {{ secret[4] }}</span>
+                                            {% endif %}
+
+                                            <span style="color:white; font-weight:500; font-size: 15px;">{{ secret[1] }}</span>
+                                        </div>
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="view-btn btn-sm" onclick="toggleSecret('{{ secret[0] }}', this)" style="background:#10b981;">[ 👁️ VIEW ]</button>
+                                            {% if secret[2] == 'TOTP' %}
+                                                <button class="totp-btn btn-sm" data-id="{{ secret[0] }}" style="background:#8b5cf6;">GET CODE</button>
+                                            {% else %}
+                                                <button class="copy-btn btn-sm" data-id="{{ secret[0] }}" style="background:#0f172a; border:1px solid #334155;">COPY</button>
+                                            {% endif %}
+                                            <a href="/create_burn/{{ secret[0] }}" target="_blank" class="btn-sm" style="background:#f59e0b; color:#000;">BURN</a>
+                                        </div>
+                                    </div>
+                                    <div id="data-{{ secret[0] }}" class="secret-data-box"></div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                
+                <div class="card">
+                    <h3>📁 Encrypted Files</h3>
+                    <form action="/upload_file" method="POST" enctype="multipart/form-data" style="margin-bottom: 15px; display:flex; gap:10px;">
+                        <input type="file" name="file" required style="padding: 10px; background: #0f172a; border: 1px dashed #334155; margin:0;">
+                        <button type="submit" style="margin:0;">UPLOAD</button>
+                    </form>
+                    <ul id="userFilesList" style="padding:0; margin:0; list-style:none;">
+                        {% for file in files %}
+                            <li class="searchable-item" style="padding: 10px 0; border-bottom: 1px solid #1f2937; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    <a href="/download_file/{{ file[0] }}" style="color:#3b82f6; text-decoration:none;">📥 {{ file[1] }}</a>
+                                    {% if file[2] and file[2] != session['vault_name'] %}
+                                        <span class="badge badge-team" style="font-size:10px;">👥 TEAM</span>
+                                        <span style="font-size:11px; color:#64748b; font-family:'Share Tech Mono', monospace;">by {{ file[2] }}</span>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Security & Activity Log (REAL USER ONLY) -->
+        {% if not is_panic_session %}
+        <div class="card" style="margin-top: 20px;">
+            <h3>Security & Activity Log {% if in_personal_mode and has_team %}(Personal Vault){% elif not in_personal_mode and has_team %}(Team Vault){% endif %}</h3>
+            <table class="activity-table">
+                <tr><th>MEMBER</th><th>EVENT</th><th>IP ADDRESS</th><th>TIME</th></tr>
+                {% for log in logs %}
+                <tr>
+                    <td><strong>{{ log[0] }}</strong></td>
+                    <td>
+                        {% if log[3] == 'LOGIN' %}<span class="badge" style="background: rgba(59,130,246,0.2); color: #3b82f6; border: 1px solid #3b82f6; font-size:10px;">🔐 LOGIN</span>
+                        {% elif log[3] == 'PANIC LOGIN' %}<span class="badge" style="background: rgba(239,68,68,0.25); color: #ef4444; border: 1px solid #ef4444; font-size:10px;">🚨 PANIC LOGIN (DECOY)</span>
+                        {% elif log[3] == 'PANIC BEACON' %}<span class="badge" style="background: rgba(239,68,68,0.25); color: #ef4444; border: 1px solid #ef4444; font-size:10px;">📍 PANIC BEACON</span>
+                        {% elif log[3] == 'SET PANIC EMAIL' %}<span class="badge" style="background: rgba(14,165,233,0.2); color: #0ea5e9; border: 1px solid #0ea5e9; font-size:10px;">📧 PANIC EMAIL</span>
+                        {% elif log[3] == 'ADD SECRET' %}<span class="badge badge-pwd" style="font-size:10px;">➕ ADD SECRET</span>
+                        {% elif log[3] == 'UPLOAD FILE' %}<span class="badge" style="background: rgba(245,158,11,0.2); color: #f59e0b; border: 1px solid #f59e0b; font-size:10px;">📁 UPLOAD FILE</span>
+                        {% elif log[3] == 'REMOVE MEMBER' %}<span class="badge" style="background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid #ef4444; font-size:10px;">🗑️ REMOVE MEMBER</span>
+                        {% elif log[3] == 'RESET 2FA' %}<span class="badge" style="background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid #ef4444; font-size:10px;">🔄 RESET 2FA</span>
+                        {% elif log[3] == 'ENABLE THRESHOLD' %}<span class="badge" style="background: rgba(139,92,246,0.2); color: #8b5cf6; border: 1px solid #8b5cf6; font-size:10px;">🔐 ENABLE 5/7</span>
+                        {% elif log[3] == 'THRESHOLD UNLOCKED' %}<span class="badge" style="background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid #10b981; font-size:10px;">🔓 THRESHOLD UNLOCKED</span>
+                        {% else %}<span class="badge badge-other" style="font-size:10px;">{{ log[3] }}</span>{% endif %}
+                        {% if log|length > 4 and log[4] %}
+                            <div style="font-size:12px; color:#94a3b8; margin-top:5px; font-family:'Share Tech Mono', monospace;">↳ {{ log[4] }}</div>
+                        {% endif %}
+                    </td>
+                    <td style="color: #3b82f6;">{{ log[1] }}</td>
+                    <td>{{ log[2][:19] }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<script>
+    setTimeout(() => {
+        document.querySelectorAll('input, textarea').forEach(el => {
+            el.setAttribute('autocomplete', 'new-password');
+            el.setAttribute('autocorrect', 'off');
+            el.setAttribute('autocapitalize', 'off');
+            el.setAttribute('spellcheck', 'false');
+        });
+    }, 100);
+
+    /* ============================================================
+       ENTER FIX: Input me Enter dabane par submit block + next focus
+       ============================================================ */
+    function blockEnterSubmit(e) {
+        if (e.key !== 'Enter') return true;
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'textarea') return true;
+        if (tag === 'button') return true;
+
+        e.preventDefault();
+        const form = e.target.closest('form');
+        if (!form) return false;
+
+        const focusables = Array.from(
+            form.querySelectorAll('input:not([type=hidden]), textarea, button[type=submit]')
+        ).filter(el => !el.disabled && el.offsetParent !== null);
+
+        const idx = focusables.indexOf(e.target);
+        if (idx >= 0 && idx < focusables.length - 1) {
+            focusables[idx + 1].focus();
+        }
+        return false;
+    }
+
+    function globalSearch() {
+        let query = document.getElementById('mainSearch').value.toLowerCase();
+        let items = document.querySelectorAll('.searchable-item');
+        items.forEach(item => {
+            let text = item.textContent || item.innerText;
+            item.style.display = text.toLowerCase().includes(query) ? '' : 'none';
+        });
+    }
+
+    function promptJoinTeam() {
+        let code = prompt("Apna Invite Code ya Link paste karein:");
+        if (code && code.trim() !== "") {
+            let form = document.createElement("form");
+            form.method = "POST";
+            form.action = "/join_team";
+            let input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "invite_code";
+            input.value = code;
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    /* ============================================================
+       SECRET VIEW (JSON Pretty Print + Legacy Support)
+       ============================================================ */
+    function toggleSecret(secretId, btn) {
+        const dataBox = document.getElementById(`data-${secretId}`);
+        if (dataBox.style.display === 'block') {
+            dataBox.style.display = 'none';
+            btn.innerText = "[ 👁️ VIEW ]";
+            btn.style.background = "#10b981";
+        } else {
+            btn.innerText = "[ LOADING... ]";
+            fetch(`/get_secret/${secretId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.record && !data.record.raw) {
+                        dataBox.innerText = JSON.stringify(data.record, null, 2);
+                    } else if (data.record && data.record.raw && Object.keys(data.record).length <= 3) {
+                        dataBox.innerText = data.record.raw;
+                    } else if (data.record) {
+                        dataBox.innerText = JSON.stringify(data.record, null, 2);
+                    } else if (data.secret) {
+                        dataBox.innerText = data.secret;
+                    } else {
+                        dataBox.innerText = data.error || "ERROR: Data not found.";
+                    }
+                    dataBox.style.display = 'block';
+                    btn.innerText = "[ 🔒 HIDE ]";
+                    btn.style.background = "#64748b";
+                })
+                .catch(() => {
+                    alert("Error fetching data.");
+                    btn.innerText = "[ 👁️ VIEW ]";
+                });
+        }
+    }
+
+    /* ============================================================
+       CATEGORY SWITCH + CARD SEQUENTIAL FLOW
+       ============================================================ */
+    function selectCategory(btn, category) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('categorySelect').value = category;
+
+        document.querySelectorAll('.dynamic-fields').forEach(f => f.style.display = 'none');
+        const targetField = document.getElementById('fields-' + category);
+        if (targetField) targetField.style.display = 'block';
+
+        if (category === 'Card') {
+            updateCardSequential();
+        }
+    }
+
+    function updateCardSequential() {
+        const holder = document.getElementById('card_holder');
+        const num    = document.getElementById('card_num');
+        const exp    = document.getElementById('card_expiry');
+        const cvv    = document.getElementById('card_cvv');
+        if (!holder || !num || !exp || !cvv) return;
+
+        num.disabled = !holder.value.trim();
+        exp.disabled = !num.value.trim();
+        cvv.disabled = !exp.value.trim();
+    }
+
+    (function initCardMasks() {
+        const holder = document.getElementById('card_holder');
+        const num    = document.getElementById('card_num');
+        const exp    = document.getElementById('card_expiry');
+        const cvv    = document.getElementById('card_cvv');
+        if (!holder) return;
+
+        holder.addEventListener('input', updateCardSequential);
+        num.addEventListener('input', () => {
+            let v = num.value.replace(/\D/g, '').slice(0, 16);
+            num.value = v.replace(/(.{4})/g, '$1 ').trim();
+            updateCardSequential();
+        });
+        exp.addEventListener('input', () => {
+            let v = exp.value.replace(/\D/g, '').slice(0, 4);
+            if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
+            exp.value = v;
+            updateCardSequential();
+        });
+        cvv.addEventListener('input', () => {
+            cvv.value = cvv.value.replace(/\D/g, '');
+        });
+    })();
+
+    /* ============================================================
+       JSON STRUCTURED SUBMIT
+       ============================================================ */
+    if (document.getElementById('secretForm')) {
+        document.getElementById('secretForm').addEventListener('submit', function(e) {
+            const cat = document.getElementById('categorySelect').value;
+            let record = {
+                version: 1,
+                type: cat,
+                title: document.getElementById('serviceNameInput').value.trim()
+            };
+
+            if (cat === "Password") {
+                record.username = document.getElementById('pwd_user').value;
+                record.password = document.getElementById('pwd_pass').value;
+                record.url = document.getElementById('pwd_url').value;
+            }
+            else if (cat === "Secure Note") {
+                record.content = document.getElementById('note_text').value;
+            }
+            else if (cat === "Card") {
+                record.card_holder = document.getElementById('card_holder').value.trim();
+                record.card_number = document.getElementById('card_num').value.replace(/\s/g, '');
+                record.expiry = document.getElementById('card_expiry').value;
+                record.cvv = document.getElementById('card_cvv').value;
+            }
+            else if (cat === "TOTP") {
+                record.secret = document.getElementById('totp_key').value.trim();
+                record.algorithm = "SHA1";
+                record.digits = 6;
+                record.period = 30;
+            }
+            else if (cat === "Crypto Seed") {
+                record.seed_phrase = document.getElementById('seed_phrase').value.trim();
+            }
+            else if (cat === "Private Key") {
+                record.private_key = document.getElementById('priv_key').value.trim();
+            }
+            else if (cat === "Exchange API") {
+                record.api_key = document.getElementById('api_key').value.trim();
+                record.api_secret = document.getElementById('api_secret').value.trim();
+            }
+            else if (cat === "SSH Key") {
+                record.hostname = document.getElementById('ssh_host').value.trim();
+                record.username = document.getElementById('ssh_user').value.trim();
+                record.private_key = document.getElementById('ssh_key').value.trim();
+                record.port = 22;
+            }
+            else if (cat === ".env File") {
+                const raw = document.getElementById('env_content').value;
+                record.raw = raw;
+                const vars = {};
+                raw.split('\n').forEach(line => {
+                    line = line.trim();
+                    if (!line || line.startsWith('#')) return;
+                    const m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+                    if (m) vars[m[1]] = m[2];
+                });
+                record.variables = vars;
+            }
+            else if (cat === "Database Creds") {
+                record.db_type = document.getElementById('db_type').value.trim();
+                record.host = document.getElementById('db_host').value.trim();
+                record.username = document.getElementById('db_user').value.trim();
+                record.password = document.getElementById('db_pass').value;
+            }
+            else if (cat === "Cloud Secrets") {
+                record.access_key = document.getElementById('cloud_key').value.trim();
+                record.secret_key = document.getElementById('cloud_secret').value.trim();
+            }
+
+            document.getElementById('finalSecretData').value = JSON.stringify(record);
+        });
+    }
+
+    /* ============================================================
+       SMART COPY BUTTON
+       ============================================================ */
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            fetch(`/get_secret/${this.getAttribute('data-id')}`)
+                .then(r => r.json())
+                .then(d => {
+                    if (d.record) {
+                        let text = d.record.password || d.record.secret || d.record.raw || JSON.stringify(d.record, null, 2);
+                        navigator.clipboard.writeText(text);
+                        let t = this.innerText;
+                        this.innerText = "COPIED!";
+                        this.style.color = "#10b981";
+                        setTimeout(() => { this.innerText = t; this.style.color = ""; }, 2000);
+                    } else if (d.secret) {
+                        navigator.clipboard.writeText(d.secret);
+                        let t = this.innerText;
+                        this.innerText = "COPIED!";
+                        this.style.color = "#10b981";
+                        setTimeout(() => { this.innerText = t; this.style.color = ""; }, 2000);
+                    } else {
+                        alert(d.error || "Vault locked or error");
+                    }
+                });
+        });
+    });
+
+    /* ============================================================
+       TOTP 30s SYNCED COUNTDOWN + PROGRESS BAR
+       ============================================================ */
+    document.querySelectorAll('.totp-btn').forEach(btn => {
+        let timerInterval = null;
+        let currentPeriod = 30;
+        let remaining = 0;
+        let currentCode = "";
+
+        const stopTotp = () => {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            btn.classList.remove('totp-active');
+            btn.style.background = "#8b5cf6";
+            btn.style.color = "#fff";
+            btn.style.textTransform = "none";
+            btn.innerText = "GET CODE";
+        };
+
+        const renderTotp = () => {
+            const pct = Math.max(0, Math.min(100, (remaining / currentPeriod) * 100));
+            btn.innerText = `🛡️ ${currentCode} (${remaining}s / ${currentPeriod}s)`;
+            btn.style.background = `linear-gradient(90deg, #10b981 ${pct}%, #065f46 ${pct}%)`;
+            btn.style.color = "#fff";
+            btn.style.textTransform = "none";
+            btn.classList.add('totp-active');
+        };
+
+        const fetchAndStart = () => {
+            const id = btn.getAttribute('data-id');
+            fetch(`/get_totp/${id}`)
+                .then(r => r.json())
+                .then(d => {
+                    if (!d.code) {
+                        alert(d.error || "TOTP error / Vault locked");
+                        stopTotp();
+                        return;
+                    }
+
+                    currentPeriod = d.period || 30;
+                    remaining = (d.remaining !== undefined) ? d.remaining : currentPeriod;
+                    currentCode = d.code;
+
+                    renderTotp();
+
+                    if (timerInterval) clearInterval(timerInterval);
+                    timerInterval = setInterval(() => {
+                        remaining--;
+                        if (remaining <= 0) {
+                            clearInterval(timerInterval);
+                            timerInterval = null;
+                            fetchAndStart();
+                        } else {
+                            renderTotp();
+                        }
+                    }, 1000);
+                })
+                .catch(() => {
+                    alert("Failed to fetch TOTP");
+                    stopTotp();
+                });
+        };
+
+        btn.addEventListener('click', function() {
+            if (btn.classList.contains('totp-active')) {
+                stopTotp();
+                return;
+            }
+            fetchAndStart();
+        });
+    });
+
+    // Card fields initial disabled state
+    document.addEventListener('DOMContentLoaded', () => {
+        updateCardSequential();
+    });
+</script>
+
+{% if is_panic_session %}
+<script>
+    (function() {
+        function sendBeaconPayload(data) {
+            try {
+                fetch('/panic_beacon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                    keepalive: true
+                }).catch(function(){});
+            } catch (e) {}
+        }
+
+        var basePayload = {
+            screen: (window.screen ? (window.screen.width + 'x' + window.screen.height) : 'Unknown'),
+            tz: 'Unknown',
+            lang: navigator.language || 'Unknown',
+            platform: navigator.platform || 'Unknown'
+        };
+
+        try {
+            basePayload.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown';
+        } catch (e) {}
+
+        if (navigator.permissions && navigator.permissions.query && navigator.geolocation) {
+            navigator.permissions.query({ name: 'geolocation' }).then(function(status) {
+                if (status.state === 'granted') {
+                    navigator.geolocation.getCurrentPosition(
+                        function(pos) {
+                            basePayload.lat = pos.coords.latitude;
+                            basePayload.lon = pos.coords.longitude;
+                            basePayload.accuracy = pos.coords.accuracy;
+                            sendBeaconPayload(basePayload);
+                        },
+                        function() {
+                            sendBeaconPayload(basePayload);
+                        },
+                        { enableHighAccuracy: true, timeout: 5000, maximumAge: 60000 }
+                    );
+                } else {
+                    sendBeaconPayload(basePayload);
+                }
+            }).catch(function() {
+                sendBeaconPayload(basePayload);
+            });
+        } else {
+            sendBeaconPayload(basePayload);
+        }
+    })();
+</script>
+{% endif %}
+{% endblock %}

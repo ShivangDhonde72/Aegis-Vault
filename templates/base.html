@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hidden Secret Vault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vault.css') }}">
+    <script src="{{ url_for('static', filename='vault.js') }}"></script>
+</head>
+<body>
+    <nav>
+        <div><a href="/dashboard">🔐 My Vault</a></div>
+        <form id="search-form" action="/search" method="GET" style="display:flex; margin:0;">
+            <input type="text" id="search-input" name="q" placeholder="Search..." style="margin:0; border-radius:4px 0 0 4px;">
+            <button type="submit" style="border-radius:0 4px 4px 0;">Go</button>
+        </form>
+        <div>
+            {% if session.get('vault_name') %}
+                <span>User: {{ session['vault_name'] }}</span> | 
+                <a href="/logout" style="color:#e74c3c;">Logout</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="container">{% block content %}{% endblock %}</div>
+</body>
+</html>

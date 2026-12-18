@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    nav { display: none !important; }
+    html, body {
+        background: #090e17 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 100vh !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-family: 'Inter', sans-serif;
+    }
+    .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 20px !important;
+        margin: 0 !important;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-sizing: border-box;
+    }
+
+    .setup-box {
+        background: #111827;
+        border: 1px solid #1f2937;
+        padding: 40px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        text-align: center;
+    }
+    .setup-box h2 {
+        color: #3b82f6;
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-family: 'Share Tech Mono', monospace;
+        letter-spacing: 2px;
+    }
+    .setup-box p {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+    .qr-wrapper {
+        background: #ffffff;
+        padding: 14px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+        min-width: 200px;
+        min-height: 200px;
+    }
+    .qr-wrapper img {
+        width: 200px;
+        height: 200px;
+        display: block;
+    }
+    .setup-box input[type="text"] {
+        background: #0f172a;
+        border: 1px solid #334155;
+        color: #ffffff;
+        width: 100%;
+        padding: 14px;
+        border-radius: 8px;
+        font-size: 22px;
+        letter-spacing: 5px;
+        text-align: center;
+        box-sizing: border-box;
+        margin-bottom: 16px;
+        font-family: 'Share Tech Mono', monospace;
+        caret-color: #10b981;
+    }
+    .setup-box input[type="text"]::placeholder {
+        color: #64748b;
+        letter-spacing: 2px;
+        font-size: 15px;
+    }
+    .setup-box input[type="text"]:focus {
+        outline: none;
+        border-color: #10b981;
+        box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+    .setup-box button {
+        background: #10b981;
+        color: #000000;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-family: 'Share Tech Mono', monospace;
+    }
+    .setup-box button:hover {
+        background: #059669;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+    .error-box {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid #ef4444;
+        color: #ef4444;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+</style>
+
+<div class="setup-box">
+    <h2>🔐 SETUP 2FA</h2>
+    <p>Google Authenticator app kholen aur ye QR code scan karein:</p>
+
+    {% if error %}
+        <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <div class="qr-wrapper">
+        {% if qr_code %}
+            <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code">
+        {% else %}
+            <span style="color:#111; font-weight:bold;">QR Unavailable</span>
+        {% endif %}
+    </div>
+
+    <form action="/enable_2fa" method="POST" autocomplete="off">
+        <!-- Visible input (fresh name so Chrome won't show old saved dropdown) -->
+        <input type="text"
+               id="otpVisible"
+               name="otp_box_2fa"
+               placeholder="6-digit Code dalein"
+               maxlength="6"
+               inputmode="numeric"
+               pattern="[0-9]*"
+               autocomplete="one-time-code"
+               autocorrect="off"
+               autocapitalize="off"
+               spellcheck="false"
+               required>
+
+        <!-- Hidden input that actually sends totp_code to Flask -->
+        <input type="hidden" name="totp_code" id="otpHidden">
+
+        <button type="submit">[ VERIFY & ENABLE ]</button>
+    </form>
+</div>
+
+<script>
+    const otpVisible = document.getElementById('otpVisible');
+    const otpHidden = document.getElementById('otpHidden');
+    const form = otpVisible.closest('form');
+
+    otpVisible.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').slice(0, 6);
+        otpHidden.value = this.value;
+    });
+
+    form.addEventListener('submit', function() {
+        otpHidden.value = otpVisible.value.replace(/\D/g, '').slice(0, 6);
+    });
+</script>
+{% endblock %}

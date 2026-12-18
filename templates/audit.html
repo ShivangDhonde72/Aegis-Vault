@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    nav { display: none !important; }
+    .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+</style>
+
+<div class="sidebar">
+    <h2>AEGIS VAULT</h2>
+    <a href="/dashboard">🖥️ Dashboard</a>
+    <a href="/audit" class="active">🛡️ Password Audit</a>
+    <a href="/logout" style="color: #ff003c; margin-top: 50px;">⏻ Logout</a>
+</div>
+
+<div class="main-content">
+    <div class="top-header">
+        <h1>SECURITY AUDIT REPORT</h1>
+        <a href="/dashboard" class="btn">[ < BACK ]</a>
+    </div>
+
+    <div style="display: flex; gap: 20px; margin-top: 30px; flex-wrap: wrap;">
+        <div style="background: rgba(0, 255, 65, 0.05); border: 1px solid #00ff41; padding: 30px; flex: 1; text-align: center; border-radius: 8px;">
+            <h1 style="color: #00ff41; margin: 0; font-size: 48px;">{{ total }}</h1>
+            <span style="color: #a0aec0; font-family: monospace;">TOTAL PASSWORDS</span>
+        </div>
+        <div style="background: rgba(255, 0, 60, 0.05); border: 1px solid #ff003c; padding: 30px; flex: 1; text-align: center; border-radius: 8px;">
+            <h1 style="color: #ff003c; margin: 0; font-size: 48px;">{{ weak }}</h1>
+            <span style="color: #a0aec0; font-family: monospace;">WEAK PASSWORDS</span>
+        </div>
+        <div style="background: rgba(245, 158, 11, 0.05); border: 1px solid #f59e0b; padding: 30px; flex: 1; text-align: center; border-radius: 8px;">
+            <h1 style="color: #f59e0b; margin: 0; font-size: 48px;">{{ reused }}</h1>
+            <span style="color: #a0aec0; font-family: monospace;">REUSED PASSWORDS</span>
+        </div>
+    </div>
+
+    <div class="terminal-card" style="margin-top: 30px;">
+        <h3>> AUDIT DETAILS</h3>
+        <p style="color: #a0aec0; font-size: 14px;">
+            * <b style="color: #ff003c;">Weak Passwords:</b> Kamzor passwords (8 characters se chhote) jinhe turant badalna chahiye.<br>
+            * <b style="color: #f59e0b;">Reused Passwords:</b> Wo passwords jo aapne ek se zyada jagah use kiye hain. Ek password hack hone par baaki accounts bhi hack ho sakte hain.
+        </p>
+    </div>
+</div>
+{% endblock %}

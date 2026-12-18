@@ -1,0 +1,54 @@
+# SECRETS — NEVER PUSH
+.env
+.env.*
+!.env.example
+secret.key
+*.key
+*.pem
+*.p12
+
+# DATABASE
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# PANIC CAPTURES (webcam photos)
+captures/
+*.jpg
+*.jpeg
+*.png
+*.webp
+!static/**/*.png
+!static/**/*.jpg
+
+# PYTHON
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+
+# VIRTUAL ENVIRONMENT
+venv/
+env/
+ENV/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# RUNTIME
+instance/
+flask_session/
+*.log
+logs/

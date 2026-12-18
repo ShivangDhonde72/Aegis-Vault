@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    nav { display: none !important; }
+    .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    
+    .badge-pwd { background: #00ff41; color: #000; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    .badge-card { background: #00ffff; color: #000; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    .badge-note { background: #f59e0b; color: #000; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+    .badge-api { background: #8b5cf6; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+
+    .secret-item { border-bottom: 1px dashed #1e293b; padding: 15px 0; }
+    .secret-header { display: flex; justify-content: space-between; align-items: center; }
+    .secret-data-box { 
+        display: none; background: #000; border: 1px solid #00ff41; 
+        padding: 15px; margin-top: 15px; border-radius: 4px;
+        font-family: 'Share Tech Mono', monospace; color: #00ff41;
+        white-space: pre-wrap; 
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-width: 1px; }
+    .btn-reveal { border-color: #f59e0b; color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+    .btn-reveal:hover { background: #f59e0b; color: #000; box-shadow: 0 0 15px rgba(245, 158, 11, 0.5); }
+
+    .security-panel {
+        background: rgba(0, 255, 65, 0.05); border: 1px solid #00ff41;
+        padding: 15px; border-radius: 6px; font-family: 'Share Tech Mono', monospace;
+        margin-top: 15px; display: flex; gap: 30px; align-items: center;
+        box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
+    }
+    .security-item { display: flex; flex-direction: column; gap: 5px; }
+    .security-label { color: #64748b; font-size: 11px; text-transform: uppercase; }
+    .status-enabled { color: #00ff41; font-weight: bold; text-shadow: 0 0 5px #00ff41; }
+    .status-disabled { color: #ff003c; font-weight: bold; text-shadow: 0 0 5px #ff003c; }
+    
+    .log-device { font-size: 12px; color: #f59e0b; margin-top: 5px; font-family:'Share Tech Mono', monospace; max-width: 100%; word-wrap: break-word; }
+</style>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>AEGIS VAULT</h2>
+    <a href="/dashboard">🖥️ Dashboard</a>
+    <a href="/dashboard#users">👥 User Management</a>
+    <a href="#" class="active">🔍 Viewing: {{ user_info[1] }}</a>
+    <a href="/logout" style="color: #ff003c; margin-top: 50px;">⏻ Logout</a>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    
+    <!-- TOP HEADER -->
+    <div class="top-header" style="flex-direction: column; align-items: flex-start;">
+        <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+            <div>
+                <h1>USER DATA: {{ user_info[0] | upper }}</h1>
+                <p style="color: #64748b; font-family: 'Share Tech Mono', monospace; margin: 5px 0 0 0;">
+                    TARGET_ID: {{ user_id }} | USERNAME: {{ user_info[1] }}
+                </p>
+            </div>
+            <div>
+                <a href="/dashboard" class="btn">[ < RETURN TO SYSTEM ]</a>
+            </div>
+        </div>
+
+        <!-- 🛡️ SECURITY CLEARANCE PANEL -->
+        <div class="security-panel" style="width: 100%; box-sizing: border-box;">
+            <div class="security-item">
+                <span class="security-label">Account Created</span>
+                <span style="color: #cbd5e1;">{{ user_info[3][:10] if user_info[3] else 'Unknown' }}</span>
+            </div>
+            
+            <div class="security-item">
+                <span class="security-label">2FA Status</span>
+                {% if user_info[2] == 1 %}
+                    <span class="status-enabled">✅ ENABLED</span>
+                {% else %}
+                    <span class="status-disabled">❌ DISABLED</span>
+                {% endif %}
+            </div>
+
+            <div class="security-item">
+                <span class="security-label">Action</span>
+                {% if user_info[2] == 1 %}
+                    <form action="/reset_2fa/{{ user_id }}" method="POST" style="margin: 0;">
+                        <button type="submit" class="btn btn-danger btn-sm" style="padding: 4px 10px;" onclick="return confirm('WARNING: Kya aap is user ka 2FA reset karna chahte hain?')">[ RESET 2FA ]</button>
+                    </form>
+                {% else %}
+                    <span style="color: #64748b; font-size: 12px;">No Action Needed</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+        
+        <!-- LEFT COLUMN: SECRETS -->
+        <div style="flex: 1; min-width: 450px;">
+            <div class="terminal-card">
+                <h3>> EXTRACTED SECRETS ({{ secrets|length }})</h3>
+                <ul style="padding: 0;">
+                    {% for secret in secrets %}
+                        <li class="secret-item" style="display:block;">
+                            <div class="secret-header">
+                                <div style="font-family:'Share Tech Mono', monospace; display: flex; align-items: center; gap: 10px;">
+                                    {% if secret[2] == 'Password' %}<span class="badge-pwd">PASSWORD</span>
+                                    {% elif secret[2] == 'Card' %}<span class="badge-card">CARD</span>
+                                    {% elif secret[2] == 'Secure Note' %}<span class="badge-note">NOTE</span>
+                                    {% else %}<span class="badge-api">API KEY</span>{% endif %}
+                                    
+                                    <span style="color:#fff; font-size: 16px; font-weight: bold;">{{ secret[1] }}</span>
+                                </div>
+                                
+                                <div style="display: flex; gap: 8px;">
+                                    <button class="btn btn-reveal btn-sm" onclick="toggleSecret('{{ secret[0] }}', this)">[ 👁️ REVEAL ]</button>
+                                    <button class="copy-btn btn btn-sm" data-id="{{ secret[0] }}">[ 📋 COPY ]</button>
+                                </div>
+                            </div>
+                            <div id="data-{{ secret[0] }}" class="secret-data-box"></div>
+                        </li>
+                    {% else %}
+                        <li style="justify-content:center; padding:30px; color:#64748b;">[ NO SECRETS FOUND IN THIS VAULT ]</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: FILES & ACTIVITY -->
+        <div style="flex: 1; min-width: 350px;">
+            <!-- FILES -->
+            <div class="terminal-card">
+                <h3>> ENCRYPTED FILES ({{ files|length }})</h3>
+                <ul>
+                    {% for file in files %}
+                        <li>
+                            <a href="/download_file/{{ file[0] }}" style="color:#00ffff; text-decoration:none; font-family:'Share Tech Mono', monospace; font-size:14px;">
+                                ⬇ {{ file[1] }}
+                            </a>
+                            <span style="font-size:11px; color:#64748b; font-family:'Share Tech Mono', monospace;">[ DECRYPT ]</span>
+                        </li>
+                    {% else %}
+                        <li style="justify-content:center; padding:20px; color:#64748b;">[ NO FILES UPLOADED ]</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- ACTIVITY LOGS -->
+            <div class="terminal-card">
+                <h3>> ACCESS LOGS (LAST 10)</h3>
+                <ul style="max-height: 350px; overflow-y: auto;">
+                    {% for log in logs %}
+                        <li style="flex-direction:column; align-items:flex-start; border-bottom:1px dashed #1e293b; padding: 12px 0;">
+                            <div style="display:flex; justify-content:space-between; width:100%; font-family:'Share Tech Mono', monospace;">
+                                <span style="color:#00ff41;">> ACCESS GRANTED</span>
+                                <span style="color:#ff003c;">{{ log[3][:19] }}</span>
+                            </div>
+                            
+                            <!-- IP ADDRESS -->
+                            <span style="font-size:13px; color:#00ffff; margin-top: 8px; font-family:'Share Tech Mono', monospace;">
+                                IP_ADDRESS: {{ log[1] }}
+                            </span>
+
+                            <!-- DEVICE INFO (User-Agent) -->
+                            <div class="log-device">
+                                DEVICE: {{ log[2] if log[2] else 'Unknown Device' }}
+                            </div>
+                        </li>
+                    {% else %}
+                        <li style="justify-content:center; padding:20px; color:#64748b;">[ NO LOGS AVAILABLE ]</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT LOGIC -->
+<script>
+    function toggleSecret(secretId, btn) {
+        const dataBox = document.getElementById(`data-${secretId}`);
+        if (dataBox.style.display === 'block') {
+            dataBox.style.display = 'none';
+            btn.innerText = "[ 👁️ REVEAL ]";
+        } else {
+            btn.innerText = "[ LOADING... ]";
+            fetch(`/get_secret/${secretId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.secret) {
+                        dataBox.innerText = data.secret;
+                        dataBox.style.display = 'block';
+                        btn.innerText = "[ 🔒 HIDE ]";
+                    } else {
+                        dataBox.innerText = "ERROR: Data not found.";
+                        dataBox.style.display = 'block';
+                        btn.innerText = "[ 🔒 HIDE ]";
+                    }
+                });
+        }
+    }
+
+    const copyButtons = document.querySelectorAll('.copy-btn');
+    copyButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const secretId = this.getAttribute('data-id');
+            fetch(`/get_secret/${secretId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if(data.secret) {
+                        navigator.clipboard.writeText(data.secret).then(() => {
+                            let originalText = this.innerText;
+                            this.innerText = "[ ✅ COPIED ]";
+                            this.style.color = "#00ff41";
+                            this.style.borderColor = "#00ff41";
+                            setTimeout(() => { 
+                                this.innerText = originalText; 
+                                this.style.color = "";
+                                this.style.borderColor = "";
+                            }, 2000);
+                        });
+                    }
+                });
+        });
+    });
+</script>
+{% endblock %}

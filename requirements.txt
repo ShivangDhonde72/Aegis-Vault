@@ -1,0 +1,7 @@
+Flask>=3.0.0
+cryptography>=42.0.0
+pyotp>=2.9.0
+qrcode[pil]>=7.4.2
+Pillow>=10.0.0
+opencv-python>=4.9.0.80
+python-dotenv>=1.0.0

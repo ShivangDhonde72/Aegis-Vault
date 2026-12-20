@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Add Record{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">
+    {% if is_secret_mode %}🔒 Add Secret{% endif %}
+    {% if rtype == 'credit_card' %}💳 Credit Card
+    {% elif rtype == 'aadhar' %}🪪 Aadhaar Card
+    {% elif rtype == 'login' %}🔑 Login Details
+    {% elif rtype == 'bank' %}🏦 Bank Account
+    {% elif rtype == 'note' %}📝 Secure Note
+    {% elif rtype == 'document' %}📄 Personal Document
+    {% endif %}
+  </h1>
+  <p class="page-subtitle">
+    {% if is_secret_mode %}
+      This record will be stored in the secret vault (hidden from normal view).
+    {% else %}
+      All fields are encrypted end-to-end before storage.
+    {% endif %}
+  </p>
+</div>
+
+<div class="card" style="max-width: 760px;">
+
+  <form method="post" autocomplete="off">
+
+    {# ============ CREDIT CARD ============ #}
+    {% if rtype == 'credit_card' %}
+    <div class="form-group">
+      <label class="form-label">Card Number</label>
+      <input type="text" name="card_number" id="cardNumber" required
+             placeholder="1234 5678 9012 3456" maxlength="23" inputmode="numeric"
+             oninput="onCardNumberInput(this)" autofocus>
+      <div class="form-hint" style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+        <span id="cardTypeBadge" class="pill pill-info" style="display: none;"></span>
+        <span id="cardHintText" style="color: var(--text-muted);">Enter card number to auto-detect type</span>
+      </div>
+      <input type="hidden" name="card_type" id="cardTypeField" value="Unknown">
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label">Cardholder Name</label>
+        <input type="text" name="cardholder" required placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Expiry (MM/YY)</label>
+        <input type="text" name="expiry" required placeholder="12/27" maxlength="5">
+      </div>
+    </div>
+    <div class="form-group" style="max-width: 220px;">
+      <label class="form-label">CVV / CVC</label>
+      <input type="password" name="cvv" required placeholder="•••" maxlength="4">
+    </div>
+
+    {# ============ AADHAAR ============ #}
+    {% elif rtype == 'aadhar' %}
+    <div class="form-group">
+      <label class="form-label">Aadhaar Number (12 digits)</label>
+      <input type="text" name="aadhar_number" required pattern="\d{12}"
+             maxlength="12" inputmode="numeric" placeholder="123456789012"
+             oninput="this.value=this.value.replace(/\D/g,'')" autofocus>
+      <span class="form-hint">12-digit unique identification number</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input type="text" name="name" required placeholder="As printed on Aadhaar">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date of Birth</label>
+      <input type="text" name="dob" placeholder="DD/MM/YYYY">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Address</label>
+      <textarea name="address" rows="3" placeholder="Full address as on Aadhaar"></textarea>
+    </div>
+
+    {# ============ LOGIN ============ #}
+    {% elif rtype == 'login' %}
+    <div class="form-group">
+      <label class="form-label">Service / Website</label>
+      <input type="text" name="service" required placeholder="e.g. GitHub, Gmail, Netflix" autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username / Email</label>
+      <input type="text" name="username" required placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" name="password" required placeholder="••••••••••••">
+      <span class="form-hint">This will be encrypted and stored securely</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Website URL (optional)</label>
+      <input type="url" name="website" placeholder="https://example.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags (optional)</label>
+      <input type="text" name="tags" placeholder="#work #personal #2fa">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <textarea name="notes" rows="3" placeholder="Additional notes..."></textarea>
+    </div>
+
+    {# ============ BANK ============ #}
+    {% elif rtype == 'bank' %}
+    <div class="form-group">
+      <label class="form-label">Bank Name</label>
+      <input type="text" name="bank_name" required placeholder="e.g. HDFC Bank, SBI" autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Account Holder Name</label>
+      <input type="text" name="holder" required placeholder="Full name as per bank records">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Account Number</label>
+      <input type="text" name="account_number" required placeholder="XXXXXXXXXXXX"
+             inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')">
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label">IFSC Code</label>
+        <input type="text" name="ifsc" required placeholder="HDFC0001234"
+               maxlength="11" style="text-transform: uppercase;"
+               oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Branch (optional)</label>
+        <input type="text" name="branch" placeholder="Branch name">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <textarea name="notes" rows="3" placeholder="Additional notes..."></textarea>
+    </div>
+
+    {# ============ SECURE NOTE ============ #}
+    {% elif rtype == 'note' %}
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input type="text" name="title" required placeholder="e.g. Recovery codes, WiFi password" autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Content</label>
+      <textarea name="content" required rows="6" placeholder="Type your secure note here..."></textarea>
+      <span class="form-hint">Encrypted with AES-256-GCM</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category (optional)</label>
+      <input type="text" name="category" placeholder="e.g. Personal, Work, Finance">
+    </div>
+
+    {# ============ PERSONAL DOCUMENT ============ #}
+    {% elif rtype == 'document' %}
+    <div class="form-group">
+      <label class="form-label">Document Type</label>
+      <input type="text" name="doc_type" required placeholder="e.g. PAN, Driving Licence, Passport" autofocus>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Document Number</label>
+      <input type="text" name="doc_number" required placeholder="e.g. ABCDE1234F"
+             style="text-transform: uppercase;"
+             oninput="this.value=this.value.toUpperCase()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input type="text" name="name" required placeholder="Name as per document">
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="form-group">
+        <label class="form-label">Issue Date (optional)</label>
+        <input type="text" name="issue_date" placeholder="DD/MM/YYYY">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Expiry Date (optional)</label>
+        <input type="text" name="expiry_date" placeholder="DD/MM/YYYY">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <textarea name="notes" rows="3" placeholder="Additional notes..."></textarea>
+    </div>
+    {% endif %}
+
+    {# ============ ACTIONS ============ #}
+    <div style="display: flex; gap: 12px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+      <button type="submit" class="btn btn-primary">💾 Save Record</button>
+      {% if is_secret_mode %}
+      <a href="{{ url_for('secret_vault') }}" class="btn btn-ghost">Cancel</a>
+      {% else %}
+      <a href="{{ url_for('records') }}" class="btn btn-ghost">Cancel</a>
+      {% endif %}
+    </div>
+
+  </form>
+
+</div>
+
+{# NOTE: detectCardType / onCardNumberInput are defined globally in vault.js #}
+
+{% endblock %}

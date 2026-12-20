@@ -1,0 +1,83 @@
+{% extends "base_public.html" %}
+{% block title %}Login · Aegis Vault{% endblock %}
+{% block content %}
+
+<div class="auth-logo">
+  <div class="auth-logo-icon">⬢</div>
+  <h1 class="auth-title">AEGIS VAULT</h1>
+  <p class="auth-subtitle">Enterprise-Grade Security</p>
+</div>
+
+{% if locked %}
+  <!-- LOCKED STATE -->
+  <div class="flash flash-danger" style="margin-bottom: 16px; text-align: center;">
+    <div>
+      🔒 <strong>Account locked</strong><br>
+      <span id="lockTimer">Try again in {{ locked }} seconds</span>
+    </div>
+  </div>
+
+  <!-- Auto refresh when lockout expires -->
+  <meta http-equiv="refresh" content="{{ locked }}">
+
+{% else %}
+
+  <!-- NORMAL LOGIN FORM -->
+  <form method="post" autocomplete="off">
+    <div class="form-group">
+      <label class="form-label">Master Password</label>
+      <div style="position: relative;">
+        <input type="password" name="password" id="pwdInput" required autofocus
+               placeholder="Enter master password" autocomplete="off">
+        <button type="button" onclick="togglePwdVisibility()"
+                style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+                       background: none; border: none; color: var(--text-muted);
+                       cursor: pointer; font-size: 16px;">👁️</button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">
+      🛡️ Unlock Vault
+    </button>
+  </form>
+
+  <div class="auth-footer" style="margin-top: 20px;">
+    <a href="{{ url_for('recover') }}" style="color: var(--text-muted); font-size: 12.5px; text-decoration: none;">
+      🔑 Forgot password? Reset with Recovery Key
+    </a>
+  </div>
+
+{% endif %}
+
+<script>
+function togglePwdVisibility() {
+  const el = document.getElementById('pwdInput');
+  if (!el) return;
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+// Live countdown timer
+const lockTimer = document.getElementById('lockTimer');
+if (lockTimer) {
+  let match = lockTimer.textContent.match(/(\d+)/);
+  if (match) {
+    let secs = parseInt(match[1]);
+    const interval = setInterval(() => {
+      secs--;
+      if (secs <= 0) {
+        clearInterval(interval);
+        lockTimer.textContent = 'Lockout expired. Reloading...';
+        setTimeout(() => location.reload(), 500);
+      } else if (secs < 60) {
+        lockTimer.textContent = `Try again in ${secs} seconds`;
+      } else if (secs < 3600) {
+        lockTimer.textContent = `Try again in ${Math.floor(secs/60)} minute${secs >= 120 ? 's' : ''} (${secs}s)`;
+      } else {
+        lockTimer.textContent = `Try again in ${Math.floor(secs/3600)} hours (${secs}s)`;
+      }
+    }, 1000);
+  }
+}
+</script>
+
+{% endblock %}

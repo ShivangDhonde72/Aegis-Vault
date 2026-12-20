@@ -1,0 +1,81 @@
+{% extends "base_public.html" %}
+{% block title %}Setup · Aegis Vault{% endblock %}
+{% block content %}
+
+<div class="auth-logo">
+  <div class="auth-logo-icon">⬢</div>
+  <h1 class="auth-title">AEGIS VAULT</h1>
+  <p class="auth-subtitle">Create Your Account</p>
+</div>
+
+{% if not show_credentials %}
+<form method="post">
+
+  <h5 style="color:var(--cyan); margin-bottom:16px; font-size:13px; letter-spacing:2px;">🔐 MASTER PASSWORD</h5>
+
+  <div class="form-group">
+    <label class="form-label">Master Password (min 8)</label>
+    <input type="password" name="password" required minlength="8">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Confirm Password</label>
+    <input type="password" name="confirm" required minlength="8">
+  </div>
+  <div class="form-group">
+    <label class="form-label">🚨 Panic Password (optional)</label>
+    <input type="password" name="panic_password" minlength="6" placeholder="Duress password">
+    <small style="color:var(--text-muted); font-size:11px; display:block; margin-top:6px;">
+      If entered at login, a decoy vault opens and you get an alert
+    </small>
+  </div>
+
+  <hr style="border-color: var(--border); margin: 24px 0;">
+
+  <h5 style="color:var(--cyan); margin-bottom:8px; font-size:13px; letter-spacing:2px;">📧 ALERT EMAIL</h5>
+  <p style="color:var(--text-muted); font-size:11.5px; margin-bottom:14px;">
+    Where should we send your panic alerts?
+  </p>
+
+  <div class="form-group">
+    <label class="form-label">Your Email Address</label>
+    <input type="email" name="alert_email" placeholder="yourname@gmail.com">
+  </div>
+
+  <hr style="border-color: var(--border); margin: 24px 0;">
+
+  <h5 style="color:var(--cyan); margin-bottom:14px; font-size:13px; letter-spacing:2px;">⚙️ EXTRAS</h5>
+
+  <div style="margin-bottom:20px;">
+    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-dim); cursor:pointer;">
+      <input type="checkbox" name="camera_enabled" value="1" checked> 📷 Camera Capture
+    </label>
+  </div>
+
+  <button class="btn btn-primary btn-full">⬢ Create Vault</button>
+
+</form>
+
+{% else %}
+
+  <p style="color:var(--yellow); font-size:12px;">⚠️ Save these. They won't be shown again.</p>
+  <div style="text-align:center; margin:20px 0;">
+    <img src="{{ url_for('setup_qr_image') }}" alt="QR" style="width:200px; background:white; padding:8px; border-radius:10px;">
+  </div>
+  <p style="font-size:12px;"><strong>TOTP:</strong> <code>{{ secret }}</code></p>
+  <p style="font-size:12px;"><strong>Recovery:</strong> <code>{{ recovery }}</code></p>
+  {% if shares %}
+  <div class="flash flash-info" style="margin-top:16px;">
+    <div>
+      <strong>Shamir Shares (any 3 of 5):</strong>
+      {% for s in shares %}<div style="font-family:monospace; font-size:10px; margin-top:4px;">{{ s }}</div>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <a href="{{ url_for('setup_done') }}" class="btn btn-primary btn-full" style="margin-top:20px;">
+    I've saved these → Login
+  </a>
+
+{% endif %}
+
+{% endblock %}

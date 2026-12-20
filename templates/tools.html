@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Tools · Aegis Vault{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">🛠️ Tools</h1>
+  <p class="page-subtitle">Utilities to manage and analyze your vault security.</p>
+</div>
+
+<!-- TOOLS GRID -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 28px;">
+
+  <a href="{{ url_for('statistics') }}" class="card" style="text-decoration: none; transition: all 0.2s ease; cursor: pointer;">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div class="stat-icon stat-icon-blue" style="width: 52px; height: 52px; font-size: 24px; flex-shrink: 0;">📊</div>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Statistics</div>
+        <div style="font-size: 12.5px; color: var(--text-muted);">View detailed record counts</div>
+      </div>
+      <div style="color: var(--text-muted); font-size: 18px;">→</div>
+    </div>
+  </a>
+
+  <a href="{{ url_for('security_score') }}" class="card" style="text-decoration: none; transition: all 0.2s ease; cursor: pointer;">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div class="stat-icon stat-icon-green" style="width: 52px; height: 52px; font-size: 24px; flex-shrink: 0;">🔒</div>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Security Score</div>
+        <div style="font-size: 12.5px; color: var(--text-muted);">Analyze your password strength</div>
+      </div>
+      <div style="color: var(--text-muted); font-size: 18px;">→</div>
+    </div>
+  </a>
+
+  <a href="{{ url_for('password_gen') }}" class="card" style="text-decoration: none; transition: all 0.2s ease; cursor: pointer;">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div class="stat-icon stat-icon-yellow" style="width: 52px; height: 52px; font-size: 24px; flex-shrink: 0;">🔑</div>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Password Generator</div>
+        <div style="font-size: 12.5px; color: var(--text-muted);">Create strong random passwords</div>
+      </div>
+      <div style="color: var(--text-muted); font-size: 18px;">→</div>
+    </div>
+  </a>
+
+  <a href="{{ url_for('threats') }}" class="card" style="text-decoration: none; transition: all 0.2s ease; cursor: pointer;">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div class="stat-icon stat-icon-red" style="width: 52px; height: 52px; font-size: 24px; flex-shrink: 0;">🚨</div>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Threat Monitor</div>
+        <div style="font-size: 12.5px; color: var(--text-muted);">Review suspicious activity</div>
+      </div>
+      <div style="color: var(--text-muted); font-size: 18px;">→</div>
+    </div>
+  </a>
+
+  <a href="{{ url_for('backup') }}" class="card" style="text-decoration: none; transition: all 0.2s ease; cursor: pointer;">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div class="stat-icon stat-icon-purple" style="width: 52px; height: 52px; font-size: 24px; flex-shrink: 0;">💾</div>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Backup & Restore</div>
+        <div style="font-size: 12.5px; color: var(--text-muted);">Export or import encrypted backup</div>
+      </div>
+      <div style="color: var(--text-muted); font-size: 18px;">→</div>
+    </div>
+  </a>
+
+  <a href="{{ url_for('settings') }}" class="card" style="text-decoration: none; transition: all 0.2s ease; cursor: pointer;">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <div class="stat-icon stat-icon-blue" style="width: 52px; height: 52px; font-size: 24px; flex-shrink: 0;">⚙️</div>
+      <div style="flex: 1; min-width: 0;">
+        <div style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Settings</div>
+        <div style="font-size: 12.5px; color: var(--text-muted);">Configure vault & alerts</div>
+      </div>
+      <div style="color: var(--text-muted); font-size: 18px;">→</div>
+    </div>
+  </a>
+
+</div>
+
+<!-- STATISTICS SECTION -->
+{% if statistics %}
+<div class="card" style="margin-bottom: 20px;">
+  <div class="card-title">
+    <span class="card-title-icon">📊</span> Statistics
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+    {% for k, v in statistics.items() %}
+    <div style="padding: 16px; background: var(--bg-page); border: 1px solid var(--border); border-radius: 10px;">
+      <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;">{{ k }}</div>
+      <div style="font-size: 26px; font-weight: 700; color: var(--accent);">{{ v }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- SECURITY SCORE SECTION -->
+{% if score_data %}
+<div class="card" style="margin-bottom: 20px;">
+  <div class="card-title">
+    <span class="card-title-icon">🔒</span> Security Score
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 32px; flex-wrap: wrap;">
+    <div style="text-align: center;">
+      <div style="font-size: 56px; font-weight: 800; color: {% if score_data.score >= 80 %}var(--success){% elif score_data.score >= 60 %}var(--warning){% else %}var(--danger){% endif %};">
+        {{ score_data.score }}%
+      </div>
+      <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+        {% if score_data.score >= 80 %}Excellent{% elif score_data.score >= 60 %}Good{% else %}Needs Improvement{% endif %}
+      </div>
+    </div>
+
+    <div style="flex: 1; min-width: 240px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;">Total</div>
+          <div style="font-size: 22px; font-weight: 700; color: var(--text-primary);">{{ score_data.total }}</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;">Strong</div>
+          <div style="font-size: 22px; font-weight: 700; color: var(--success);">{{ score_data.strong }}</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;">Medium</div>
+          <div style="font-size: 22px; font-weight: 700; color: var(--warning);">{{ score_data.medium }}</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px;">Weak</div>
+          <div style="font-size: 22px; font-weight: 700; color: var(--danger);">{{ score_data.weak }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- PASSWORD GENERATOR SECTION -->
+{% if request.endpoint == 'password_gen' %}
+<div class="card">
+  <div class="card-title">
+    <span class="card-title-icon">🔑</span> Password Generator
+  </div>
+
+  <form method="post" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 20px;">
+    <div style="flex: 1; min-width: 200px;">
+      <label class="form-label">Length</label>
+      <input type="number" name="length" value="20" min="8" max="128">
+    </div>
+    <button type="submit" class="btn btn-primary">🎲 Generate</button>
+  </form>
+
+  {% if generated %}
+  <div style="padding: 20px; background: var(--bg-page); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px;">
+    <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">Generated Password</div>
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <code id="pwd" style="font-size: 16px; padding: 10px 14px; background: rgba(79, 124, 255, 0.1); border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); flex: 1; word-break: break-all;">
+        {{ generated }}
+      </code>
+      <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('pwd').textContent); this.textContent='✅ Copied!'; setTimeout(()=>this.textContent='📋 Copy', 1500);">📋 Copy</button>
+    </div>
+
+    <div style="margin-top: 12px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px;">
+      <span>Strength: <strong style="color: {% if strength in ['Strong', 'Very Strong'] %}var(--success){% elif strength == 'Fair' %}var(--warning){% else %}var(--danger){% endif %};">{{ strength }}</strong></span>
+      {% if breach is defined %}
+        {% if breach and breach > 0 %}
+          <span style="color: var(--danger);">⚠️ Found in {{ breach }} breaches!</span>
+        {% elif breach == 0 %}
+          <span style="color: var(--success);">✅ Not in known breaches</span>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

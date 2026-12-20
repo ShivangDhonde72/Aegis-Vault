@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Records{% endblock %}
+{% block content %}
+<h2>📂 Records</h2>
+
+{% if entries %}
+<div class="card mt-3">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th></th><th>Type</th><th>ID</th><th>Summary</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for e in entries %}
+        <tr>
+          <td>
+            <form method="post" action="{{ url_for('favorite', rtype=e.rtype, rid=e.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-link p-0">{% if e.fav %}⭐{% else %}☆{% endif %}</button>
+            </form>
+          </td>
+          <td><span class="badge bg-secondary">{{ e.type }}</span></td>
+          <td>{{ e.id }}</td>
+          <td>{{ e.summary }}</td>
+          <td>
+            <a class="btn btn-sm btn-outline-info" href="{{ url_for('record_detail', rtype=e.rtype, rid=e.id) }}">View</a>
+            <a class="btn btn-sm btn-outline-warning" href="{{ url_for('edit_record', rtype=e.rtype, rid=e.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('delete_record', rtype=e.rtype, rid=e.id) }}"
+                  class="d-inline" onsubmit="return confirm('Delete this record?')">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if favorites %}
+<h3 class="mt-4">⭐ Favorites</h3>
+<ul class="list-group">
+  {% for f in favorites %}
+  <li class="list-group-item d-flex justify-content-between">
+    <span>{{ f.rtype }} #{{ f.id }}</span>
+    <a href="{{ url_for('record_detail', rtype=f.rtype, rid=f.id) }}">View</a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if not entries and not favorites %}
+<p class="text-muted">No records.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Detail{% endblock %}
+{% block content %}
+<h2>
+  {{ rtype.replace('_',' ').title() }} #{{ rid }}
+  <form method="post" action="{{ url_for('favorite', rtype=rtype, rid=rid) }}" class="d-inline">
+    <button class="btn btn-sm btn-link">{% if fav %}⭐{% else %}☆{% endif %}</button>
+  </form>
+</h2>
+
+<div class="card mt-3">
+  <div class="card-body">
+    {% for label, val in fields %}
+      <div class="row mb-2">
+        <div class="col-md-3"><strong>{{ label }}</strong></div>
+        <div class="col-md-9">
+          {% if "Password" in label or "CVV" in label or "Aadhaar Number" in label or "Account Number" in label %}
+            <span class="vault-secret" data-value="{{ val }}">••••••••</span>
+            <button class="btn btn-sm btn-link" onclick="toggleSecret(this)">👁️</button>
+          {% else %}
+            {{ val }}
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if history %}
+<div class="card mt-3">
+  <div class="card-header">📜 Password History (last 5)</div>
+  <ul class="list-group list-group-flush">
+    {% for h, t in history %}
+      <li class="list-group-item">{{ t }} — hash: <code>{{ h[:16] }}...</code></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="mt-3">
+  <a class="btn btn-warning" href="{{ url_for('edit_record', rtype=rtype, rid=rid) }}">✏️ Edit</a>
+  <form method="post" action="{{ url_for('delete_record', rtype=rtype, rid=rid) }}" class="d-inline"
+        onsubmit="return confirm('Delete this record?')">
+    <button class="btn btn-danger">🗑️ Delete</button>
+  </form>
+  <a class="btn btn-secondary" href="{{ url_for('records') }}">← Back</a>
+</div>
+
+<script>
+function toggleSecret(btn) {
+  const el = btn.previousElementSibling;
+  if (el.dataset.shown === "1") {
+    el.textContent = "••••••••"; el.dataset.shown = "0";
+  } else {
+    el.textContent = el.dataset.value; el.dataset.shown = "1";
+  }
+}
+</script>
+{% endblock %}

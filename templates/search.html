@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h2>🔍 Search</h2>
+<form method="get" class="mb-3">
+  <div class="input-group">
+    <input name="q" value="{{ query }}" class="form-control" placeholder="Search...">
+    <button class="btn btn-primary">Search</button>
+  </div>
+</form>
+
+{% if query %}
+  <p>{{ results|length }} results for "<strong>{{ query }}</strong>"</p>
+  <ul class="list-group">
+    {% for typ, rtype, rid, summary in results %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span><span class="badge bg-secondary">{{ typ }}</span> {{ summary }}</span>
+        <a href="{{ url_for('record_detail', rtype=rtype, rid=rid) }}">View</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Backup{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">💾 Backup</h1>
+  <p class="page-subtitle">Export or import a full encrypted backup. Works across installs.</p>
+</div>
+
+<div class="card mt-3 p-3" style="margin-bottom: 16px;">
+  <h4>📤 Export</h4>
+  <p style="color: var(--text-secondary); font-size: 13px;">
+    Download an encrypted backup file (<code>.enc</code>).
+    Choose a <strong>backup password</strong> — you'll need it to restore.
+    <strong>This password is separate from your master password and is not stored anywhere.</strong>
+  </p>
+  <form method="post" action="{{ url_for('backup_export') }}">
+    <div class="form-group">
+      <label class="form-label">Backup Password</label>
+      <input type="password" name="backup_password" required minlength="8"
+             placeholder="Password to encrypt this backup">
+      <span class="form-hint">Keep this safe. Loss of backup password = loss of backup.</span>
+    </div>
+    <button class="btn btn-primary">⬇️ Download Backup</button>
+  </form>
+</div>
+
+<div class="card mt-3 p-3">
+  <h4>📥 Import</h4>
+  <p class="text-warning" style="font-size: 13px;">
+    ⚠️ <strong>Import will overwrite ALL existing data and log you out.</strong>
+    You'll need the backup password used at export time.
+  </p>
+  <form method="post" action="{{ url_for('backup_import') }}" enctype="multipart/form-data">
+    <div class="form-group">
+      <label class="form-label">Backup File (.enc)</label>
+      <input type="file" name="backup_file" required accept=".enc"
+             style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 8px; width: 100%;">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Backup Password</label>
+      <input type="password" name="backup_password" required
+             placeholder="Password used when this backup was created">
+    </div>
+    <div class="form-check" style="margin-bottom: 16px;">
+      <input type="checkbox" name="confirm_overwrite" value="yes" required id="confirmOverwrite">
+      <label for="confirmOverwrite">I understand this will overwrite ALL existing data</label>
+    </div>
+    <button class="btn btn-warning">⬆️ Import Backup</button>
+  </form>
+</div>
+{% endblock %}

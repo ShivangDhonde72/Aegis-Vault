@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Aegis Vault{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="{{ url_for('static', filename='vault.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">⬢</div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name">AEGIS VAULT</div>
+        <div class="sidebar-brand-version" id="brandVersion">v1.0</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">Overview</div>
+    <a class="sidebar-item {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+      <span class="sidebar-icon">📊</span> Dashboard
+    </a>
+    <a class="sidebar-item {% if request.endpoint == 'records' %}active{% endif %}" href="{{ url_for('records') }}">
+      <span class="sidebar-icon">🗂️</span> Records
+    </a>
+    <a class="sidebar-item {% if request.endpoint == 'favorites_view' %}active{% endif %}" href="{{ url_for('favorites_view') }}">
+      <span class="sidebar-icon">⭐</span> Favorites
+    </a>
+    <a class="sidebar-item {% if request.endpoint == 'search' %}active{% endif %}" href="{{ url_for('search') }}">
+      <span class="sidebar-icon">🔍</span> Search
+    </a>
+
+    <div class="sidebar-section">Add New</div>
+    <a class="sidebar-item" href="{{ url_for('add_record', rtype='login') }}"><span class="sidebar-icon">🔑</span> Login</a>
+    <a class="sidebar-item" href="{{ url_for('add_record', rtype='credit_card') }}"><span class="sidebar-icon">💳</span> Credit Card</a>
+    <a class="sidebar-item" href="{{ url_for('add_record', rtype='bank') }}"><span class="sidebar-icon">🏦</span> Bank</a>
+    <a class="sidebar-item" href="{{ url_for('add_record', rtype='note') }}"><span class="sidebar-icon">📝</span> Note</a>
+    <a class="sidebar-item" href="{{ url_for('add_record', rtype='aadhar') }}"><span class="sidebar-icon">🪪</span> Aadhaar</a>
+    <a class="sidebar-item" href="{{ url_for('add_record', rtype='document') }}"><span class="sidebar-icon">📄</span> Document</a>
+
+    <div class="sidebar-section">Security</div>
+    <a class="sidebar-item {% if request.endpoint == 'threats' %}active{% endif %}" href="{{ url_for('threats') }}">
+      <span class="sidebar-icon">🚨</span> Threats
+    </a>
+    <a class="sidebar-item {% if request.endpoint == 'tools' %}active{% endif %}" href="{{ url_for('tools') }}">
+      <span class="sidebar-icon">🛠️</span> Tools
+    </a>
+    <a class="sidebar-item {% if request.endpoint == 'backup' %}active{% endif %}" href="{{ url_for('backup') }}">
+      <span class="sidebar-icon">💾</span> Backup
+    </a>
+    <a class="sidebar-item {% if request.endpoint == 'settings' %}active{% endif %}" href="{{ url_for('settings') }}">
+      <span class="sidebar-icon">⚙️</span> Settings
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-status"><span class="sidebar-status-dot"></span> SYSTEM SECURE</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="mobile-menu-btn" type="button"
+              onclick="document.querySelector('.sidebar').classList.toggle('open')"
+              aria-label="Toggle menu">☰</button>
+      <div class="topbar-search">
+        <span class="topbar-search-icon">🔍</span>
+        <!-- Yahan autocomplete off kar diya gaya hai -->
+        <input type="text" placeholder="Search vault..." id="topSearch" 
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" 
+               name="vault_search_no_autofill">
+      </div>
+      <div class="topbar-actions">
+        <a href="{{ url_for('logout') }}" class="topbar-btn" title="Logout">🚪</a>
+        <div class="topbar-avatar">
+          <div class="topbar-avatar-circle">U</div>
+          <span class="topbar-avatar-name">User</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="flash flash-{{ cat }}">
+            {% if cat == 'success' %}✅{% elif cat == 'danger' %}❌{% elif cat == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+
+
+<!-- ============================================================
+     HIDDEN SECRET VAULT MODAL
+     Trigger: Ctrl + Shift + Alt + S   (only if code is NOT set)
+     ============================================================ -->
+<div id="secretModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+     background:rgba(0,0,0,0.88); z-index:99999; align-items:center; justify-content:center;
+     backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);">
+  <div style="background:#131a30; border:2px solid #a855f7; border-radius:16px; padding:32px;
+       max-width:480px; width:90%; box-shadow: 0 0 60px rgba(168,85,247,0.3);">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <h3 style="color:#d8b4fe; font-size:18px; letter-spacing:1px;">🔒 Secret Vault Setup</h3>
+      <button type="button" onclick="closeSecretModal()"
+              style="background:none; border:none; color:#64709a; font-size:20px; cursor:pointer;">✕</button>
+    </div>
+
+    <p style="font-size:12.5px; color:#9aa8c4; margin-bottom:20px; line-height:1.6;">
+      Set a secret code. Type it in the search bar to unlock a hidden vault.
+      <br><br>
+      <strong style="color:#d8b4fe;">⚠️ Remember this code!</strong> It's the only way to access secret records.
+    </p>
+
+    <form method="post" action="{{ url_for('secret_setup_hidden') }}">
+      <input type="hidden" name="action" value="set">
+
+      <div class="form-group">
+        <label class="form-label">New Secret Code</label>
+        <input type="password" name="secret_code" required minlength="4"
+               placeholder="Min 4 characters" autocomplete="new-password"
+               style="background:#0a0e1a; border-color:#a855f7;">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Confirm Secret Code</label>
+        <input type="password" name="confirm_secret" required minlength="4"
+               placeholder="Re-enter secret code" autocomplete="new-password"
+               style="background:#0a0e1a; border-color:#a855f7;">
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button type="submit" class="btn btn-primary"
+                style="flex:1; background:linear-gradient(135deg,#a855f7,#7c5cff);">
+          💾 Save Secret Code
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="closeSecretModal()">Cancel</button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+
+<script>
+/* ============================================================
+   SECRET VAULT MODAL — Setup only
+   ============================================================ */
+(function() {
+  'use strict';
+
+  function openSecretModal() {
+    var modal = document.getElementById('secretModal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    setTimeout(function() {
+      var input = modal.querySelector('input[name="secret_code"]');
+      if (input) input.focus();
+    }, 80);
+  }
+
+  function closeSecretModal() {
+    var modal = document.getElementById('secretModal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  window.openSecretModal = openSecretModal;
+  window.closeSecretModal = closeSecretModal;
+
+  /* Keyboard trigger */
+  document.addEventListener('keydown', function(e) {
+    var isS = (e.code === 'KeyS') || (e.keyCode === 83) || (e.key === 'S') || (e.key === 's');
+    if (e.ctrlKey && e.shiftKey && e.altKey && isS) {
+      e.preventDefault();
+      e.stopPropagation();
+      {% if not has_secret_code %}
+      openSecretModal();
+      {% endif %}
+    }
+  }, true);
+
+  /* ESC closes */
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' || e.keyCode === 27) closeSecretModal();
+  });
+
+  /* Click outside closes */
+  document.addEventListener('click', function(e) {
+    var modal = document.getElementById('secretModal');
+    if (modal && e.target === modal) closeSecretModal();
+  });
+
+  /* Triple-click version fallback */
+  var clicks = 0;
+  var clickTimer = null;
+  var versionEl = document.getElementById('brandVersion');
+  if (versionEl) {
+    versionEl.addEventListener('click', function() {
+      clicks++;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(function() { clicks = 0; }, 700);
+      if (clicks >= 3) {
+        clicks = 0;
+        {% if not has_secret_code %}
+        openSecretModal();
+        {% endif %}
+      }
+    });
+  }
+
+  /* Top search Enter */
+  var searchInput = document.getElementById('topSearch');
+  if (searchInput) {
+    searchInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        window.location = '/search?q=' + encodeURIComponent(this.value);
+      }
+    });
+    
+    // Chrome autofill bypass for search (Extra safety)
+    setTimeout(function() { searchInput.value = ''; }, 100);
+  }
+})();
+</script>
+
+<script src="{{ url_for('static', filename='vault.js') }}"></script>
+</body>
+</html>

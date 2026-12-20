@@ -1,0 +1,19 @@
+{% extends "base_public.html" %}
+{% block title %}2FA · Aegis Vault{% endblock %}
+{% block content %}
+<div class="auth-logo">
+  <div class="auth-logo-icon">📱</div>
+  <h1 class="auth-title">2FA REQUIRED</h1>
+  <p class="auth-subtitle">Two-Factor Authentication</p>
+</div>
+
+<form method="post">
+  <div class="form-group">
+    <label class="form-label">Enter 6-digit TOTP code</label>
+    <input type="text" name="code" maxlength="6" required autofocus
+           inputmode="numeric" pattern="\d{6}" placeholder="000000"
+           style="text-align: center; font-size: 24px; letter-spacing: 8px; font-family: monospace;">
+  </div>
+  <button class="btn btn-primary btn-block">Verify</button>
+</form>
+{% endblock %}

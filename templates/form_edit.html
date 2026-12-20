@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Edit Record{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">
+    ✏️ Edit
+    {% if rtype == 'credit_card' %}Credit Card
+    {% elif rtype == 'aadhar' %}Aadhaar Card
+    {% elif rtype == 'login' %}Login Details
+    {% elif rtype == 'bank' %}Bank Account
+    {% elif rtype == 'note' %}Secure Note
+    {% elif rtype == 'document' %}Personal Document
+    {% endif %}
+    <span style="color: var(--text-muted); font-size: 0.7em;">#{{ rid }}</span>
+  </h1>
+  <p class="page-subtitle">Update the details below. Blank fields will keep existing values.</p>
+</div>
+
+<div class="card" style="max-width: 760px;">
+
+  <form method="post" autocomplete="off">
+
+    {% if rtype == 'credit_card' %}
+      <div class="form-group">
+        <label class="form-label">Cardholder Name</label>
+        <input type="text" name="cardholder" value="{{ values.cardholder }}" placeholder="John Doe" autofocus>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Expiry (MM/YY)</label>
+          <input type="text" name="expiry" value="{{ values.expiry }}" placeholder="12/27" maxlength="5">
+        </div>
+        <div class="form-group">
+          <label class="form-label">CVV</label>
+          <input type="text" name="cvv" value="{{ values.cvv }}" placeholder="123" maxlength="4">
+        </div>
+      </div>
+      <span class="form-hint">Card number cannot be changed (tokenized)</span>
+
+    {% elif rtype == 'aadhar' %}
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="name" value="{{ values.name }}" autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date of Birth</label>
+        <input type="text" name="dob" value="{{ values.dob }}" placeholder="DD/MM/YYYY">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Address</label>
+        <textarea name="address" rows="3">{{ values.address }}</textarea>
+      </div>
+
+    {% elif rtype == 'login' %}
+      <div class="form-group">
+        <label class="form-label">Service / Website</label>
+        <input type="text" name="service" value="{{ values.service }}" autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username / Email</label>
+        <input type="text" name="username" value="{{ values.username }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">New Password (leave blank to keep current)</label>
+        <input type="password" name="password" placeholder="••••••••••••">
+        <span class="form-hint">Blank rakhne se existing password same rahega</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Website URL</label>
+        <input type="url" name="website" value="{{ values.website }}" placeholder="https://example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags</label>
+        <input type="text" name="tags" value="{{ values.tags }}" placeholder="#work #personal">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" rows="3">{{ values.notes }}</textarea>
+      </div>
+
+    {% elif rtype == 'bank' %}
+      <div class="form-group">
+        <label class="form-label">Bank Name</label>
+        <input type="text" name="bank_name" value="{{ values.bank_name }}" autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Account Holder</label>
+        <input type="text" name="holder" value="{{ values.holder }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Account Number</label>
+        <input type="text" name="account_number" value="{{ values.account_number }}" inputmode="numeric">
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">IFSC Code</label>
+          <input type="text" name="ifsc" value="{{ values.ifsc }}" maxlength="11"
+                 style="text-transform: uppercase;" oninput="this.value=this.value.toUpperCase()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Branch</label>
+          <input type="text" name="branch" value="{{ values.branch }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" rows="3">{{ values.notes }}</textarea>
+      </div>
+
+    {% elif rtype == 'note' %}
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input type="text" name="title" value="{{ values.title }}" autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Content</label>
+        <textarea name="content" rows="6">{{ values.content }}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <input type="text" name="category" value="{{ values.category }}">
+      </div>
+
+    {% elif rtype == 'document' %}
+      <div class="form-group">
+        <label class="form-label">Document Type</label>
+        <input type="text" name="doc_type" value="{{ values.doc_type }}" autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Document Number</label>
+        <input type="text" name="doc_number" value="{{ values.doc_number }}"
+               style="text-transform: uppercase;" oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="name" value="{{ values.name }}">
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label class="form-label">Issue Date</label>
+          <input type="text" name="issue_date" value="{{ values.issue_date }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Expiry Date</label>
+          <input type="text" name="expiry_date" value="{{ values.expiry_date }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea name="notes" rows="3">{{ values.notes }}</textarea>
+      </div>
+    {% endif %}
+
+    <div style="display: flex; gap: 12px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+      <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+      <a href="{{ url_for('record_detail', rtype=rtype, rid=rid) }}" class="btn btn-ghost">Cancel</a>
+    </div>
+
+  </form>
+
+</div>
+
+{% endblock %}

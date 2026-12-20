@@ -1,0 +1,27 @@
+{% extends "base_public.html" %}
+{% block title %}Panic Mode{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-md-7">
+    <div class="vault-card">
+      <h3>🚨 Panic Mode Configuration</h3>
+      <p class="text-warning">
+        Set a <strong>duress password</strong>. If entered at login, a <em>decoy vault</em>
+        opens and an alert is silently logged. Your real vault remains hidden.
+      </p>
+      <div class="alert alert-info">
+        <strong>Example:</strong><br>
+        Real password: <code>MyStr0ngPass!</code><br>
+        Panic password: <code>help1234</code>
+      </div>
+      <form method="post">
+        <div class="mb-3">
+          <label>Panic / Duress Password</label>
+          <input type="password" name="panic_password" class="form-control" required minlength="6">
+        </div>
+        <button class="btn btn-danger">🚨 Enable Panic Mode</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
